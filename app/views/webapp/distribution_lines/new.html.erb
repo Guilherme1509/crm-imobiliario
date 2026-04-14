@@ -1,0 +1,18 @@
+<div class="container-fluid">
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb" style="background:transparent; padding:0;">
+      <li class="breadcrumb-item"><%= link_to "Distribuição", webapp_distribution_lines_path, style:"color:#8A5060;" %></li>
+      <li class="breadcrumb-item active" style="color:#D4A0AC;">Nova fila</li>
+    </ol>
+  </nav>
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <div class="ibox">
+        <div class="ibox-title"><h5 style="color:#fff; margin:0;">Nova fila de distribuição</h5></div>
+        <div class="ibox-content">
+          <%= render "form", queue: @queue, sellers: @sellers %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

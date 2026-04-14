@@ -1,0 +1,125 @@
+<div class="container-fluid">
+  <!-- Breadcrumb -->
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb" style="background:transparent; padding:0;">
+      <li class="breadcrumb-item" style="color:#8A5060;">Equipe Fred</li>
+      <li class="breadcrumb-item active" style="color:#D4A0AC;">Bolsão</li>
+    </ol>
+  </nav>
+
+  <!-- Header com contador -->
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+      <h4 style="color:#fff; margin:0;">Bolsão de leads</h4>
+      <p style="color:#8A5060; margin:4px 0 0; font-size:13px;">
+        Leads sem corretor responsável, ordenados por data de recebimento (mais antigos primeiro)
+      </p>
+    </div>
+    <div>
+      <span class="badge" style="background:#2E7D4F; color:#fff; font-size:14px; padding:8px 16px; border-radius:12px;">
+        <%= @total_bucket %> lead<%= @total_bucket == 1 ? '' : 's' %> no bolsão
+      </span>
+    </div>
+  </div>
+
+  <% if @leads.empty? %>
+    <div class="ibox">
+      <div class="ibox-content text-center py-5">
+        <i class="fas fa-inbox fa-3x mb-3" style="color:#5A1F2F;"></i>
+        <h5 style="color:#D4A0AC;">Bolsão vazio</h5>
+        <p style="color:#8A5060;">Todos os leads foram distribuídos para corretores.</p>
+      </div>
+    </div>
+  <% else %>
+    <!-- Tabela de leads no bolsão -->
+    <div class="ibox">
+      <div class="ibox-title">
+        <h5 style="color:#fff; margin:0;">
+          Leads aguardando distribuição
+          <span class="badge ms-2" style="background:#8B1A2F; color:#fff; font-size:12px;"><%= @total_bucket %></span>
+        </h5>
+      </div>
+      <div class="ibox-content" style="padding:0;">
+        <table class="table table-sm mb-0" style="color:#D4A0AC;">
+          <thead>
+            <tr style="background:#2D0A14; border-bottom:1px solid #5A1F2F;">
+              <th style="color:#8A5060; font-size:11px; text-transform:uppercase; letter-spacing:1px; padding:12px 16px;">Lead</th>
+              <th style="color:#8A5060; font-size:11px; text-transform:uppercase; letter-spacing:1px;">Fonte</th>
+              <th style="color:#8A5060; font-size:11px; text-transform:uppercase; letter-spacing:1px;">Imóvel de interesse</th>
+              <th style="color:#8A5060; font-size:11px; text-transform:uppercase; letter-spacing:1px;">Recebido</th>
+              <th style="color:#8A5060; font-size:11px; text-transform:uppercase; letter-spacing:1px;">Tempo no bolsão</th>
+              <th style="color:#8A5060; font-size:11px; text-transform:uppercase; letter-spacing:1px; text-align:center;">Ação</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @leads.each do |lead| %>
+              <tr style="border-bottom:1px solid #3D1020;" class="lead-row">
+                <td style="padding:12px 16px; vertical-align:middle;">
+                  <div style="color:#fff; font-weight:600;"><%= lead.name %></div>
+                  <div style="color:#8A5060; font-size:12px;"><%= lead.phone %></div>
+                  <% if lead.email.present? %>
+                    <div style="color:#6B2A3A; font-size:11px;"><%= lead.email %></div>
+                  <% end %>
+                </td>
+                <td style="vertical-align:middle;">
+                  <% source_label = { "facebook_leads" => "Facebook", "instagram_leads" => "Instagram", "whatsapp" => "WhatsApp", "importado" => "Importado", "manual" => "Manual" }[lead.source] || lead.source.to_s.humanize %>
+                  <span class="badge" style="background:rgba(139,26,47,0.2); color:#C4566A; border:1px solid #5A1F2F;">
+                    <%= source_label %>
+                  </span>
+                </td>
+                <td style="vertical-align:middle;">
+                  <% if lead.property %>
+                    <div style="color:#D4A0AC; font-size:13px;"><%= lead.property.title %></div>
+                    <div style="color:#8A5060; font-size:11px;"><%= lead.property.neighborhood %></div>
+                  <% else %>
+                    <span style="color:#6B2A3A; font-size:12px;">Não informado</span>
+                  <% end %>
+                </td>
+                <td style="vertical-align:middle; color:#8A5060; font-size:12px;">
+                  <%= lead.received_at&.strftime("%d/%m/%Y %H:%M") || "—" %>
+                </td>
+                <td style="vertical-align:middle;">
+                  <% hours_waiting = lead.received_at ? ((Time.current - lead.received_at) / 3600).round : 0 %>
+                  <% danger = hours_waiting > 24 %>
+                  <span style="color:<%= danger ? '#C0392B' : '#D4A0AC' %>; font-size:13px; font-weight:<%= danger ? '600' : '400' %>;">
+                    <% if hours_waiting < 1 %>
+                      Há menos de 1h
+                    <% elsif hours_waiting < 24 %>
+                      Há <%= hours_waiting %>h
+                    <% else %>
+                      Há <%= (hours_waiting / 24).round %> dia<%= (hours_waiting / 24).round == 1 ? '' : 's' %>
+                      <% if danger %> <i class="fas fa-exclamation-circle" style="color:#C0392B;"></i><% end %>
+                    <% end %>
+                  </span>
+                </td>
+                <td style="vertical-align:middle; text-align:center;">
+                  <div class="d-flex gap-2 justify-content-center">
+                    <%= link_to webapp_lead_path(lead),
+                        class: "btn btn-sm",
+                        style: "background:transparent; color:#D4A0AC; border:1px solid #5A1F2F; font-size:12px;" do %>
+                      <i class="fas fa-eye"></i> Ver
+                    <% end %>
+                    <%= button_to claim_webapp_bucket_lead_path(lead), method: :patch,
+                        class: "btn btn-sm",
+                        style: "background:#8B1A2F; color:#fff; border:none; font-size:12px; font-weight:600;" do %>
+                      <i class="fas fa-hand-grab"></i> Pegar para mim
+                    <% end %>
+                  </div>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Paginação -->
+    <div class="d-flex justify-content-center mt-3">
+      <%= bootstrap_series_nav(@pagy) %>
+    </div>
+  <% end %>
+</div>
+
+<style>
+.lead-row:hover td { background: #3D1020 !important; }
+</style>

@@ -1,0 +1,13 @@
+<% url = toggle_webapp_distribution_line_path(queue) %>
+<%= button_to url, method: :patch, data: { turbo_stream: true },
+    style: "background:none; border:none; cursor:pointer; padding:0;" do %>
+  <% if queue.active %>
+    <span style="display:inline-block; width:36px; height:20px; background:#2E7D4F; border-radius:10px; position:relative;">
+      <span style="position:absolute; right:2px; top:2px; width:16px; height:16px; background:#fff; border-radius:50%;"></span>
+    </span>
+  <% else %>
+    <span style="display:inline-block; width:36px; height:20px; background:#5A1F2F; border-radius:10px; position:relative;">
+      <span style="position:absolute; left:2px; top:2px; width:16px; height:16px; background:#8A5060; border-radius:50%;"></span>
+    </span>
+  <% end %>
+<% end %>

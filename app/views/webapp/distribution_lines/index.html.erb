@@ -1,0 +1,237 @@
+<div class="container-fluid">
+  <!-- Breadcrumb -->
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb" style="background:transparent; padding:0;">
+      <li class="breadcrumb-item" style="color:#8A5060;">Equipe Fred</li>
+      <li class="breadcrumb-item active" style="color:#D4A0AC;">Distribuição de leads</li>
+    </ol>
+  </nav>
+
+  <!-- Abas -->
+  <ul class="nav nav-tabs mb-4" style="border-bottom:1px solid #5A1F2F;">
+    <li class="nav-item">
+      <%= link_to "Filas", webapp_distribution_lines_path(tab: "filas"),
+          class: "nav-link #{@tab == 'filas' ? 'active' : ''}",
+          style: @tab == 'filas' ? 'background:#3D1020; color:#fff; border:1px solid #5A1F2F; border-bottom:1px solid #3D1020;' : 'color:#8A5060; border:none;' %>
+    </li>
+    <li class="nav-item">
+      <%= link_to "Auditoria", webapp_distribution_lines_path(tab: "auditoria"),
+          class: "nav-link #{@tab == 'auditoria' ? 'active' : ''}",
+          style: @tab == 'auditoria' ? 'background:#3D1020; color:#fff; border:1px solid #5A1F2F; border-bottom:1px solid #3D1020;' : 'color:#8A5060; border:none;' %>
+    </li>
+    <li class="nav-item">
+      <%= link_to "Captações", webapp_distribution_lines_path(tab: "captacoes"),
+          class: "nav-link #{@tab == 'captacoes' ? 'active' : ''}",
+          style: @tab == 'captacoes' ? 'background:#3D1020; color:#fff; border:1px solid #5A1F2F; border-bottom:1px solid #3D1020;' : 'color:#8A5060; border:none;' %>
+    </li>
+    <li class="nav-item">
+      <%= link_to "Check-in", webapp_distribution_lines_path(tab: "checkin"),
+          class: "nav-link #{@tab == 'checkin' ? 'active' : ''}",
+          style: @tab == 'checkin' ? 'background:#3D1020; color:#fff; border:1px solid #5A1F2F; border-bottom:1px solid #3D1020;' : 'color:#8A5060; border:none;' %>
+    </li>
+  </ul>
+
+  <!-- ABA FILAS -->
+  <% if @tab == "filas" %>
+    <div class="ibox">
+      <div class="ibox-title d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center gap-3">
+          <h5 style="color:#fff; margin:0;">Filas de distribuição</h5>
+          <span id="order-saved-badge" style="display:none;" class="badge" style="background:#2E7D4F; color:#fff;">Ordem das filas salva</span>
+        </div>
+        <div class="d-flex gap-2">
+          <%= link_to "+ Adicionar fila", new_webapp_distribution_line_path,
+              class: "btn btn-sm",
+              style: "background:#8B1A2F; color:#fff; border:none;" %>
+          <button id="save-order-btn" class="btn btn-sm" style="background:transparent; color:#C4566A; border:1px solid #8B1A2F;"
+                  data-controller="sortable"
+                  data-sortable-url-value="<%= reorder_webapp_distribution_lines_path %>">
+            ↕ Salvar ordem
+          </button>
+        </div>
+      </div>
+      <div class="ibox-content">
+        <!-- Busca -->
+        <div class="mb-3">
+          <input type="text" id="queue-search" class="form-control form-control-sm"
+                 placeholder="Buscar fila por nome, equipe, regra ou usuário"
+                 style="background:#2D0A14; border:1px solid #5A1F2F; color:#fff;">
+        </div>
+
+        <div style="color:#8A5060; font-size:11px; text-transform:uppercase; letter-spacing:1px; margin-bottom:12px;">
+          Ordem de prioridade das filas
+        </div>
+
+        <!-- Header colunas -->
+        <div class="d-flex justify-content-end mb-2" style="padding-right:8px;">
+          <span style="color:#8A5060; font-size:11px; margin-right:48px;">EDITAR</span>
+          <span style="color:#8A5060; font-size:11px; margin-right:32px;">ON/OFF</span>
+          <span style="color:#8A5060; font-size:11px; margin-right:24px;">EXCLUIR</span>
+        </div>
+
+        <!-- Lista de filas ordenável -->
+        <div id="sortable-queues" data-controller="sortable" data-sortable-url-value="<%= reorder_webapp_distribution_lines_path %>">
+          <% @queues.each_with_index do |queue, idx| %>
+            <div class="queue-card d-flex align-items-center justify-content-between"
+                 data-queue-id="<%= queue.id %>"
+                 style="background:#3D1020; border:1px solid #5A1F2F; border-radius:8px; padding:12px 16px; margin-bottom:8px; cursor:grab;">
+              <div class="d-flex align-items-center gap-3" style="flex:1;">
+                <!-- Drag handle -->
+                <span style="color:#6B2A3A; font-size:18px; cursor:grab;">⠿</span>
+                <!-- Número -->
+                <span style="color:#8B1A2F; font-weight:bold; min-width:24px;"><%= idx + 1 %></span>
+                <!-- Info -->
+                <div>
+                  <div style="color:#fff; font-weight:600; margin-bottom:4px;"><%= queue.name %></div>
+                  <div class="d-flex flex-wrap gap-2">
+                    <% next_seller = queue.queue_sellers.where(next_to_receive: true).first&.seller || queue.queue_sellers.active.first&.seller %>
+                    <% if next_seller %>
+                      <span class="badge" style="background:rgba(139,26,47,0.2); color:#C4566A; font-weight:400;">
+                        Próximo: <%= next_seller.name %>
+                      </span>
+                    <% end %>
+                    <% active_count = queue.queue_sellers.where(active: true).count %>
+                    <span class="badge" style="background:rgba(46,125,79,0.2); color:#3DAA6A; font-weight:400;">
+                      <%= active_count %> usuário<%= active_count == 1 ? '' : 's' %> ativo<%= active_count == 1 ? '' : 's' %>
+                    </span>
+                  </div>
+                  <% if queue.rules.present? && queue.rules.any? { |_, v| v.present? } %>
+                    <div class="d-flex flex-wrap gap-1 mt-1">
+                      <span style="color:#8A5060; font-size:11px;">Regras:</span>
+                      <% if queue.rules['source'].present? %>
+                        <span class="badge" style="background:rgba(139,26,47,0.15); color:#D4A0AC; font-size:11px; border:1px solid #5A1F2F;">
+                          <%= queue.rules['source'] %>
+                        </span>
+                      <% end %>
+                      <% if queue.rules['form_name'].present? %>
+                        <span class="badge" style="background:rgba(139,26,47,0.15); color:#D4A0AC; font-size:11px; border:1px solid #5A1F2F;">
+                          Formulário: <%= queue.rules['form_name'] %>
+                        </span>
+                      <% end %>
+                      <% if queue.rules['campaign'].present? %>
+                        <span class="badge" style="background:rgba(139,26,47,0.15); color:#D4A0AC; font-size:11px; border:1px solid #5A1F2F;">
+                          Campanha: <%= queue.rules['campaign'] %>
+                        </span>
+                      <% end %>
+                    </div>
+                  <% end %>
+                </div>
+              </div>
+              <!-- Ações -->
+              <div class="d-flex align-items-center gap-3">
+                <%= link_to edit_webapp_distribution_line_path(queue), style: "color:#D4A0AC;" do %>
+                  <i class="fas fa-pencil-alt"></i>
+                <% end %>
+                <div id="queue_toggle_<%= queue.id %>">
+                  <%= render "toggle_switch", queue: queue %>
+                </div>
+                <%= button_to webapp_distribution_line_path(queue), method: :delete,
+                    data: { turbo_confirm: "Remover fila '#{queue.name}'?" },
+                    style: "background:none; border:none; color:#C0392B; cursor:pointer; padding:0;" do %>
+                  <i class="fas fa-trash"></i>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+
+          <% if @queues.empty? %>
+            <div class="text-center py-5" style="color:#8A5060;">
+              <i class="fas fa-layer-group fa-2x mb-3" style="color:#5A1F2F;"></i>
+              <p>Nenhuma fila configurada ainda.</p>
+              <%= link_to "+ Criar primeira fila", new_webapp_distribution_line_path,
+                  class: "btn btn-sm", style: "background:#8B1A2F; color:#fff;" %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  <% end %>
+
+  <!-- ABA AUDITORIA -->
+  <% if @tab == "auditoria" %>
+    <div class="ibox">
+      <div class="ibox-title"><h5 style="color:#fff; margin:0;">Auditoria de distribuição</h5></div>
+      <div class="ibox-content">
+        <table class="table table-sm" style="color:#D4A0AC;">
+          <thead>
+            <tr style="color:#8A5060; font-size:11px; text-transform:uppercase; letter-spacing:1px;">
+              <th>Data</th><th>Lead</th><th>Ação</th><th>Responsável</th><th>Descrição</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @audits.each do |audit| %>
+              <tr style="border-bottom:1px solid #3D1020;">
+                <td style="color:#8A5060; font-size:12px;"><%= audit.created_at.strftime("%d/%m %H:%M") %></td>
+                <td>
+                  <%= link_to audit.lead.name, webapp_lead_path(audit.lead), style: "color:#D4A0AC;" %>
+                </td>
+                <td>
+                  <% badge_style = audit.action == "distribuido" ? "background:rgba(46,125,79,0.2); color:#3DAA6A;" : "background:rgba(139,26,47,0.2); color:#C4566A;" %>
+                  <span class="badge" style="<%= badge_style %>"><%= audit.action.humanize %></span>
+                </td>
+                <td style="color:#D4A0AC;"><%= audit.seller&.name || "—" %></td>
+                <td style="color:#8A5060; font-size:12px;"><%= audit.description %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+        <%= bootstrap_series_nav(@pagy) %>
+      </div>
+    </div>
+  <% end %>
+
+  <!-- ABA CAPTAÇÕES -->
+  <% if @tab == "captacoes" %>
+    <div class="ibox">
+      <div class="ibox-title"><h5 style="color:#fff; margin:0;">Captações por fila (últimos 30 dias)</h5></div>
+      <div class="ibox-content">
+        <% total = @captacoes.sum { |c| c[:count] } %>
+        <table class="table table-sm" style="color:#D4A0AC;">
+          <thead>
+            <tr style="color:#8A5060; font-size:11px; text-transform:uppercase; letter-spacing:1px;">
+              <th>Fila</th><th>Leads recebidos</th><th>% do total</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @captacoes.each do |cap| %>
+              <tr style="border-bottom:1px solid #3D1020;">
+                <td style="color:#fff; font-weight:600;"><%= cap[:queue].name %></td>
+                <td><span class="badge" style="background:#8B1A2F; color:#fff;"><%= cap[:count] %></span></td>
+                <td style="color:#8A5060;">
+                  <%= total > 0 ? "#{((cap[:count].to_f / total) * 100).round(1)}%" : "—" %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  <% end %>
+
+  <!-- ABA CHECK-IN -->
+  <% if @tab == "checkin" %>
+    <div class="ibox">
+      <div class="ibox-title"><h5 style="color:#fff; margin:0;">Status dos corretores</h5></div>
+      <div class="ibox-content">
+        <div class="row g-3">
+          <% @sellers_status.each do |seller| %>
+            <div class="col-md-4">
+              <div style="background:#2D0A14; border:1px solid #5A1F2F; border-radius:8px; padding:12px;">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div>
+                    <div style="color:#fff; font-weight:600;"><%= seller.name %></div>
+                    <div style="color:#8A5060; font-size:12px;"><%= seller.role %></div>
+                  </div>
+                  <% is_online = seller.updated_at > 30.minutes.ago %>
+                  <span class="badge" style="background:<%= is_online ? 'rgba(46,125,79,0.3)' : 'rgba(90,31,47,0.3)' %>; color:<%= is_online ? '#3DAA6A' : '#8A5060' %>; border:1px solid <%= is_online ? '#2E7D4F' : '#5A1F2F' %>;">
+                    <%= is_online ? "Online" : "Offline" %>
+                  </span>
+                </div>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  <% end %>
+</div>

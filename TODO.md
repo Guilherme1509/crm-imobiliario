@@ -46,22 +46,22 @@
 - [x] Commit: feat/modulo-leads
 
 ## FASE 3: Distribuição de Leads
-- [ ] Service DistributeLead com lógica completa de filas
-- [ ] Model DistributionQueue: matches?(lead) com rules jsonb
-- [ ] Model Company: business_open? com base em business_hours jsonb
-- [ ] DistributionLinesController: index, create, update, destroy, reorder, toggle
-- [ ] View: lista de filas ordenáveis (drag & drop com Sortable.js via Stimulus)
-- [ ] View: card de cada fila com nome, próximo a receber, usuários ativos, regras
-- [ ] View: abas Filas / Auditoria / Captações / Check-in
-- [ ] Toggle ativo/inativo via AJAX (Turbo Stream)
-- [ ] Modal criar/editar fila: nome, sellers, regras de entrada
-- [ ] Bolsão: lista de leads sem responsável
-- [ ] Bolsão: botão "Pegar para mim" em cada lead
-- [ ] Job: BucketLeadCheckJob (Sidekiq-Cron, 1h)
-- [ ] Job: DistributeLeadJob
+- [x] Service DistributeLead com lógica completa de filas
+- [x] Model DistributionQueue: matches?(lead) com rules jsonb
+- [x] Model Company: business_open? com base em business_hours jsonb
+- [x] DistributionLinesController: index, create, update, destroy, reorder, toggle
+- [x] View: lista de filas ordenáveis (drag & drop com Sortable.js via Stimulus)
+- [x] View: card de cada fila com nome, próximo a receber, usuários ativos, regras
+- [x] View: abas Filas / Auditoria / Captações / Check-in
+- [x] Toggle ativo/inativo via AJAX (Turbo Stream)
+- [x] Modal criar/editar fila: nome, sellers, regras de entrada
+- [x] Bolsão: lista de leads sem responsável
+- [x] Bolsão: botão "Pegar para mim" em cada lead
+- [x] Job: BucketLeadCheckJob (Sidekiq-Cron, 1h)
+- [x] Job: DistributeLeadJob
 - [ ] Badge bolsão no menu lateral (verde)
-- [ ] Testes: spec/services/distribute_lead_spec.rb
-- [ ] Commit: feat/distribuicao
+- [x] Testes: spec/services/distribute_lead_spec.rb
+- [x] Commit: feat/distribuicao
 
 ## FASE 4: Visualizações
 - [ ] Funil Kanban: colunas por stage com scroll horizontal
