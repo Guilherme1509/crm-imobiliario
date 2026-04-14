@@ -1,0 +1,584 @@
+<% content_for :title, "#{@lead.name} — Equipe Fred" %>
+
+<style>
+  #page-wrapper { padding: 0; }
+  .lead-show-wrapper { display: flex; flex-direction: column; height: calc(100vh - 60px); }
+
+  /* HEADER */
+  .lead-show-header {
+    background: var(--color-bg-surface);
+    border-bottom: 1px solid var(--color-border);
+    padding: 12px 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .lead-show-header .back-btn {
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 3px;
+  }
+  .lead-show-header .back-btn:hover { color: var(--color-text-secondary); }
+  .lead-main-info { flex: 1; }
+  .lead-main-info .lead-name { font-weight: 800; font-size: 1.4rem; color: #fff; }
+  .lead-meta { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 4px; }
+  .lead-meta span { font-size: 0.8rem; color: var(--color-text-secondary); }
+  .lead-meta .sep { color: var(--color-border); }
+  .lead-header-actions { display: flex; gap: 8px; align-items: center; margin-left: auto; }
+
+  /* 2-COLUMN LAYOUT */
+  .lead-columns {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  /* CHAT COLUMN */
+  .chat-col {
+    flex: 0 0 65%;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--color-border);
+    background: #0f0f14;
+    overflow: hidden;
+  }
+  .chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .msg-wrapper { display: flex; flex-direction: column; }
+  .msg-wrapper.out { align-items: flex-end; }
+  .msg-wrapper.in  { align-items: flex-start; }
+  .msg-wrapper.system { align-items: center; }
+  .msg-bubble {
+    max-width: 70%;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    word-break: break-word;
+  }
+  .msg-bubble.in  { background: #3D1020; color: #D4A0AC; border-radius: 0 10px 10px 10px; }
+  .msg-bubble.out { background: rgba(139,26,47,0.25); border: 1px solid #8B1A2F; color: #fff; border-radius: 10px 0 10px 10px; }
+  .msg-bubble.system { background: transparent; color: #5A1F2F; font-style: italic; font-size: 0.75rem; }
+  .msg-time { font-size: 0.7rem; color: var(--color-text-muted); margin-top: 3px; padding: 0 4px; }
+
+  /* CHAT INPUT */
+  .chat-input-area {
+    background: #1a1a1f;
+    border-top: 1px solid var(--color-border);
+    padding: 12px 16px;
+  }
+  .chat-input-top { display: flex; gap: 8px; margin-bottom: 8px; }
+  .chat-input-row { display: flex; gap: 8px; align-items: flex-end; }
+  .chat-textarea {
+    flex: 1;
+    background: var(--color-bg-surface);
+    border: 1px solid var(--color-border);
+    color: #fff;
+    border-radius: 6px;
+    padding: 10px 12px;
+    resize: vertical;
+    min-height: 70px;
+    font-size: 0.875rem;
+    font-family: 'Inter', sans-serif;
+  }
+  .chat-textarea:focus { border-color: var(--color-primary); outline: none; }
+  .chat-textarea::placeholder { color: var(--color-text-muted); }
+  .btn-send { background: #8B1A2F; color: #fff; border: none; border-radius: 6px; padding: 10px 16px; font-size: 0.875rem; font-weight: 600; cursor: pointer; }
+  .btn-send:hover { background: #6B0D20; }
+  .btn-outline-whatsapp { background: transparent; color: #25d366; border: 1px solid #25d366; border-radius: 6px; padding: 8px 12px; font-size: 0.8rem; cursor: pointer; }
+  .btn-call { background: transparent; color: var(--color-text-secondary); border: 1px solid var(--color-border); border-radius: 6px; padding: 8px 12px; font-size: 0.8rem; cursor: pointer; }
+
+  /* PANEL COLUMN */
+  .panel-col {
+    flex: 0 0 35%;
+    background: #1a1a1f;
+    overflow-y: auto;
+    padding: 18px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .panel-section {
+    background: var(--color-bg-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .panel-section-title {
+    padding: 10px 14px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-bg-deep);
+  }
+  .panel-section-body { padding: 12px 14px; }
+
+  .btn-panel {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn-panel:last-child { margin-bottom: 0; }
+  .btn-panel-primary   { background: transparent; border: 1px solid #8B1A2F; color: #A8243F; }
+  .btn-panel-primary:hover { background: rgba(139,26,47,0.15); }
+  .btn-panel-warning   { background: transparent; border: 1px solid #B8860B; color: #D4A017; }
+  .btn-panel-warning:hover { background: rgba(184,134,11,0.1); }
+  .btn-panel-success   { background: transparent; border: 1px solid #2E7D4F; color: #3DAA6A; }
+  .btn-panel-success:hover { background: rgba(46,125,79,0.1); }
+
+  .activity-card {
+    padding: 10px;
+    border-radius: 6px;
+    border-left: 3px solid var(--color-primary);
+    background: rgba(139,26,47,0.1);
+    margin-bottom: 10px;
+  }
+  .activity-card.overdue { border-left-color: #e74c3c; background: rgba(192,57,43,0.1); }
+
+  .tag-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #fff;
+    margin: 2px;
+  }
+  .tag-badge .remove-tag { cursor: pointer; opacity: 0.7; margin-left: 2px; }
+  .tag-badge .remove-tag:hover { opacity: 1; }
+
+  .audit-item { padding: 6px 0; border-bottom: 1px solid var(--color-border); }
+  .audit-item:last-child { border-bottom: none; }
+  .audit-item .audit-desc { font-size: 0.8rem; color: var(--color-text-secondary); }
+  .audit-item .audit-time { font-size: 0.72rem; color: var(--color-text-muted); margin-top: 2px; }
+
+  .autosave-status { font-size: 0.72rem; color: var(--color-text-muted); margin-top: 4px; height: 14px; }
+</style>
+
+<div class="lead-show-wrapper">
+
+  <!-- HEADER DO LEAD -->
+  <div class="lead-show-header">
+    <%= link_to webapp_leads_path, class: "back-btn" do %>
+      <i class="fa fa-arrow-left"></i> Leads
+    <% end %>
+
+    <div class="lead-main-info">
+      <div class="lead-name"><%= @lead.name %></div>
+      <div class="lead-meta">
+        <% if @lead.phone.present? %>
+          <a href="https://wa.me/<%= @lead.phone.gsub(/\D/, '') %>" target="_blank" style="color:#25d366;font-size:0.85rem;">
+            <i class="fa-brands fa-whatsapp"></i> <%= @lead.phone %>
+          </a>
+          <span class="sep">·</span>
+        <% end %>
+        <span>
+          <% stage_colors = { 'novo' => '#8B1A2F', 'em_atendimento' => '#A8243F', 'visita_agendada' => '#D4A017', 'proposta' => '#1A5276', 'fechado' => '#2E7D4F', 'arquivado' => '#6B2A3A', 'bolsao' => '#6B2A8A' } %>
+          <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:<%= stage_colors[@lead.stage] %>;margin-right:4px;"></span>
+          <%= @lead.stage.humanize %>
+        </span>
+        <span class="sep">·</span>
+        <span><%= @lead.interest_type&.capitalize %></span>
+        <% if @lead.source.present? %>
+          <span class="sep">·</span>
+          <span><%= @lead.source.humanize %></span>
+        <% end %>
+        <span class="sep">·</span>
+        <span>Recebido em <%= @lead.received_at&.strftime('%d/%m/%Y') %></span>
+        <% if @lead.seller %>
+          <span class="sep">·</span>
+          <span><i class="fa fa-user" style="color:#6B2A3A;"></i> <%= @lead.seller.name %></span>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="lead-header-actions">
+      <button class="btn btn-sm btn-secondary" title="Favoritar"
+              onclick="fetch('<%= favorite_webapp_lead_path(@lead) %>', {method:'PATCH', headers:{'X-CSRF-Token':'<%= form_authenticity_token %>'}}).then(()=>location.reload())">
+        <i class="fa fa-star" style="color:<%= @lead.is_favorite? ? '#D4A017' : 'inherit' %>;"></i>
+      </button>
+      <button class="btn btn-sm btn-secondary" title="Editar" data-bs-toggle="modal" data-bs-target="#modalEditLead">
+        <i class="fa fa-pen"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- 2 COLUNAS -->
+  <div class="lead-columns">
+
+    <!-- COLUNA ESQUERDA: CHAT -->
+    <div class="chat-col">
+      <%= turbo_frame_tag "messages_#{@lead.id}", class: "chat-messages" do %>
+        <% @messages.each do |msg| %>
+          <%= render 'message', message: msg %>
+        <% end %>
+      <% end %>
+
+      <!-- INPUT DO CHAT -->
+      <div class="chat-input-area">
+        <div class="chat-input-top">
+          <select class="form-select form-select-sm" style="max-width:220px;" id="ready-messages">
+            <option value="">Mensagens prontas...</option>
+            <option value="Olá! Tudo bem? Sou da Equipe Fred, vi seu interesse e quero te ajudar!">Apresentação</option>
+            <option value="Qual o melhor horário para conversarmos?">Melhor horário</option>
+            <option value="Posso te enviar mais detalhes do imóvel?">Mais detalhes</option>
+          </select>
+          <button class="btn btn-sm btn-secondary" data-bs-toggle="modal" data-bs-target="#modalPropertySuggestion">
+            <i class="fa fa-building"></i> Sugestão de imóveis
+          </button>
+        </div>
+
+        <%= form_with url: webapp_lead_messages_path(@lead), method: :post,
+            data: { turbo: true },
+            html: { id: "message-form" } do |f| %>
+          <div class="chat-input-row">
+            <%= f.text_area "message[body]", id: "msg-textarea",
+                class: "chat-textarea",
+                placeholder: "Digite sua mensagem...",
+                rows: 3,
+                required: true %>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <%= f.submit "Enviar", class: "btn-send" %>
+              <button type="button" class="btn-call" onclick="window.open('tel:<%= @lead.phone %>')">
+                <i class="fa fa-phone"></i>
+              </button>
+              <a href="https://wa.me/<%= @lead.phone&.gsub(/\D/, '') %>" target="_blank" class="btn-outline-whatsapp">
+                <i class="fa-brands fa-whatsapp"></i>
+              </a>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <!-- COLUNA DIREITA: PAINEL -->
+    <div class="panel-col">
+
+      <!-- Ações -->
+      <div class="panel-section">
+        <div class="panel-section-title">Mantenha seu lead atualizado</div>
+        <div class="panel-section-body">
+          <button class="btn-panel btn-panel-primary" data-bs-toggle="modal" data-bs-target="#modalProposal">
+            <i class="fa fa-file-invoice-dollar"></i> Cadastrar proposta
+          </button>
+          <button class="btn-panel btn-panel-warning" data-bs-toggle="modal" data-bs-target="#modalArchive">
+            <i class="fa fa-box-archive"></i> Arquivar lead
+          </button>
+          <button class="btn-panel btn-panel-success" data-bs-toggle="modal" data-bs-target="#modalCloseDeal">
+            <i class="fa fa-handshake"></i> Marcar como negócio fechado
+          </button>
+        </div>
+      </div>
+
+      <!-- Atividade atual -->
+      <div class="panel-section" id="activity-panel">
+        <div class="panel-section-title">Atividade atual</div>
+        <div class="panel-section-body">
+          <% if @current_activity %>
+            <% overdue = @current_activity.scheduled_at < Time.current %>
+            <div class="activity-card <%= 'overdue' if overdue %>">
+              <div style="font-weight:600;font-size:0.875rem;color:<%= overdue ? '#e74c3c' : '#D4A0AC' %>;">
+                <i class="fa fa-<%= overdue ? 'exclamation-triangle' : 'clock' %>"></i>
+                <%= @current_activity.kind.humanize %>
+              </div>
+              <div style="font-size:0.8rem;color:<%= overdue ? '#e74c3c' : 'var(--color-text-muted)' %>; margin-top:4px;">
+                <%= @current_activity.scheduled_at.strftime('%d/%m/%Y às %H:%M') %>
+                <%= '— Atrasada!' if overdue %>
+              </div>
+              <% if @current_activity.notes.present? %>
+                <div style="font-size:0.78rem;color:var(--color-text-muted);margin-top:4px;"><%= @current_activity.notes %></div>
+              <% end %>
+            </div>
+          <% else %>
+            <p style="color:var(--color-text-muted);font-size:0.85rem;font-style:italic;">Nenhuma atividade agendada.</p>
+          <% end %>
+          <button class="btn btn-primary btn-sm w-100 mt-2" data-bs-toggle="modal" data-bs-target="#modalNewActivity">
+            <i class="fa fa-plus"></i> Criar nova atividade
+          </button>
+        </div>
+      </div>
+
+      <!-- Etiquetas -->
+      <div class="panel-section">
+        <div class="panel-section-title">Etiquetas</div>
+        <div class="panel-section-body">
+          <div id="lead-tags" style="margin-bottom:8px;">
+            <% @lead.tags.each do |tag| %>
+              <span class="tag-badge" style="background:<%= tag.color %>;">
+                <%= tag.name %>
+                <a href="#" class="remove-tag" title="Remover"
+                   onclick="if(confirm('Remover etiqueta?')) { fetch('/webapp/leads/<%= @lead.id %>/remove_tag/<%= tag.id %>', {method:'DELETE', headers:{'X-CSRF-Token':'<%= form_authenticity_token %>'}}).then(()=>location.reload()); return false; }">×</a>
+              </span>
+            <% end %>
+          </div>
+          <select class="form-select form-select-sm" id="add-tag-select"
+                  onchange="if(this.value) { fetch('/webapp/leads/<%= @lead.id %>/add_tag/' + this.value, {method:'POST', headers:{'X-CSRF-Token':'<%= form_authenticity_token %>'}}).then(()=>location.reload()); this.value=''; }">
+            <option value="">Adicionar etiqueta...</option>
+            <% @tags.reject { |t| @lead.tags.include?(t) }.each do |tag| %>
+              <option value="<%= tag.id %>"><%= tag.name %></option>
+            <% end %>
+          </select>
+        </div>
+      </div>
+
+      <!-- Observações -->
+      <div class="panel-section">
+        <div class="panel-section-title">Observações</div>
+        <div class="panel-section-body"
+             data-controller="autosave"
+             data-autosave-url-value="<%= webapp_lead_path(@lead) %>"
+             data-autosave-param-value="notes">
+          <textarea class="form-control"
+                    rows="4"
+                    placeholder="Anotações sobre o lead..."
+                    data-autosave-target="field"
+                    data-action="input->autosave#save"
+                    style="font-size:0.85rem;"><%= @lead.notes %></textarea>
+          <div class="autosave-status" data-autosave-target="status"></div>
+        </div>
+      </div>
+
+      <!-- Histórico de ações -->
+      <div class="panel-section">
+        <div class="panel-section-title" style="cursor:pointer;" data-bs-toggle="collapse" data-bs-target="#audit-list">
+          Histórico de ações <i class="fa fa-angle-down ms-auto"></i>
+        </div>
+        <div class="collapse" id="audit-list">
+          <div class="panel-section-body" style="padding-top:8px;">
+            <% @audits.each do |audit| %>
+              <div class="audit-item">
+                <div class="audit-desc">
+                  <i class="fa fa-circle-dot" style="color:#6B2A3A;font-size:0.65rem;margin-right:4px;"></i>
+                  <%= audit.description %>
+                </div>
+                <div class="audit-time"><%= time_ago_in_words(audit.created_at) %> atrás</div>
+              </div>
+            <% end %>
+            <% if @lead.lead_audits.count > 10 %>
+              <a href="#" style="font-size:0.78rem;color:var(--color-primary-muted);">Ver todos (<%= @lead.lead_audits.count %>)</a>
+            <% end %>
+          </div>
+        </div>
+      </div>
+
+      <!-- Remover -->
+      <div style="text-align:center;padding:8px 0;">
+        <a href="#" style="font-size:0.75rem;color:#5A1F2F;"
+           onmouseover="this.style.color='#C0392B'" onmouseout="this.style.color='#5A1F2F'"
+           onclick="return confirm('Remover permanentemente este lead?')">
+          Remover permanentemente
+        </a>
+      </div>
+
+    </div><!-- /panel-col -->
+  </div><!-- /lead-columns -->
+</div><!-- /lead-show-wrapper -->
+
+<!-- MODAL ARQUIVAR -->
+<div class="modal fade" id="modalArchive" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="fa fa-box-archive"></i> Arquivar Lead</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <%= form_with url: archive_webapp_lead_path(@lead), method: :patch, local: true do |f| %>
+        <div class="modal-body">
+          <p style="color:var(--color-text-secondary);font-size:0.9rem;">Selecione o motivo do arquivamento:</p>
+          <select name="archive_reason" class="form-select" required>
+            <option value="">Selecione um motivo...</option>
+            <% @lost_reasons.each do |reason| %>
+              <option value="<%= reason.name %>"><%= reason.name %></option>
+            <% end %>
+          </select>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <%= f.submit "Arquivar lead", class: "btn btn-warning" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PROPOSTA -->
+<div class="modal fade" id="modalProposal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="fa fa-file-invoice-dollar"></i> Cadastrar Proposta</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <%= form_with url: close_deal_webapp_lead_path(@lead), method: :patch, local: true do |f| %>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">Valor (R$)</label>
+            <input type="number" name="value" step="0.01" min="0" placeholder="0,00" class="form-control" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Tipo de negociação</label>
+            <select name="type_negotiation" class="form-select" required>
+              <option value="venda">Venda</option>
+              <option value="aluguel">Aluguel</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <%= f.submit "Salvar proposta", class: "btn btn-primary" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL FECHAR NEGÓCIO -->
+<div class="modal fade" id="modalCloseDeal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="fa fa-handshake"></i> Fechar Negócio</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <%= form_with url: close_deal_webapp_lead_path(@lead), method: :patch, local: true do |f| %>
+        <div class="modal-body">
+          <p style="color:var(--color-text-secondary);">Confirme os dados do negócio fechado com <strong style="color:#fff;"><%= @lead.name %></strong>:</p>
+          <div class="mb-3">
+            <label class="form-label">Valor final (R$)</label>
+            <input type="number" name="value" step="0.01" min="0" placeholder="0,00" class="form-control" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Tipo</label>
+            <select name="type_negotiation" class="form-select" required>
+              <option value="venda">Venda</option>
+              <option value="aluguel">Aluguel</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <%= f.submit "Confirmar fechamento", class: "btn btn-success" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL NOVA ATIVIDADE -->
+<div class="modal fade" id="modalNewActivity" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="fa fa-calendar-plus"></i> Nova Atividade</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <%= form_with url: webapp_lead_activities_path(@lead), method: :post, local: true do |f| %>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">Tipo</label>
+            <%= f.select "activity[kind]", [['Primeiro contato','primeiro_contato'],['Retorno','retorno'],['Visita','visita'],['Proposta','proposta'],['Outro','outro']],
+                {}, class: "form-select", required: true %>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Data e hora</label>
+            <%= f.datetime_local_field "activity[scheduled_at]", class: "form-control", required: true %>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Observações</label>
+            <%= f.text_area "activity[notes]", rows: 3, placeholder: "Detalhes da atividade...", class: "form-control" %>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <%= f.submit "Criar atividade", class: "btn btn-primary" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL SUGESTÃO DE IMÓVEIS -->
+<div class="modal fade" id="modalPropertySuggestion" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="fa fa-building"></i> Sugestão de Imóveis</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row g-3 mb-3">
+          <div class="col-3">
+            <label class="form-label">Tipo</label>
+            <select class="form-select form-select-sm">
+              <option value="">Todos</option>
+              <% Property::KINDS.each do |k| %><option><%= k %></option><% end %>
+            </select>
+          </div>
+          <div class="col-3">
+            <label class="form-label">Quartos</label>
+            <select class="form-select form-select-sm">
+              <option>Qualquer</option>
+              <% (1..5).each do |n| %><option><%= n %>+</option><% end %>
+            </select>
+          </div>
+          <div class="col-3">
+            <label class="form-label">Valor máx.</label>
+            <input type="number" class="form-control form-control-sm" placeholder="R$">
+          </div>
+          <div class="col-3">
+            <label class="form-label">Bairro</label>
+            <input type="text" class="form-control form-control-sm" placeholder="Bairro...">
+          </div>
+        </div>
+        <p style="color:var(--color-text-muted);font-size:0.85rem;">Funcionalidade de envio de sugestão será implementada na FASE 5.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Scroll para o final do chat ao carregar
+  document.addEventListener('DOMContentLoaded', () => {
+    const chatEl = document.querySelector('.chat-messages');
+    if (chatEl) chatEl.scrollTop = chatEl.scrollHeight;
+
+    // Mensagens prontas → textarea
+    const readyMsgs = document.getElementById('ready-messages');
+    const textarea  = document.getElementById('msg-textarea');
+    if (readyMsgs && textarea) {
+      readyMsgs.addEventListener('change', () => {
+        if (readyMsgs.value) {
+          textarea.value = readyMsgs.value;
+          readyMsgs.value = '';
+          textarea.focus();
+        }
+      });
+    }
+  });
+</script>

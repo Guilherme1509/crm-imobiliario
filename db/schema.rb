@@ -10,18 +10,12 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_01_01_000015) do
-  create_schema "extensions"
+ActiveRecord::Schema[8.1].define(version: 2026_01_01_000016) do
+  enable_extension "plpgsql"
+  enable_extension "pgcrypto"
+  enable_extension "uuid-ossp"
 
-  # These are extensions that must be enabled in order to support this database
-  enable_extension "extensions.pg_stat_statements"
-  enable_extension "extensions.pgcrypto"
-  enable_extension "extensions.uuid-ossp"
-  enable_extension "graphql.pg_graphql"
-  enable_extension "pg_catalog.plpgsql"
-  enable_extension "vault.supabase_vault"
-
-  create_table "public.activities", force: :cascade do |t|
+  create_table "activities", force: :cascade do |t|
     t.datetime "completed_at"
     t.datetime "created_at", null: false
     t.string "kind"
@@ -37,7 +31,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_01_000015) do
     t.index ["status"], name: "index_activities_on_status"
   end
 
-  create_table "public.companies", force: :cascade do |t|
+  create_table "companies", force: :cascade do |t|
     t.jsonb "business_hours", default: {}
     t.datetime "created_at", null: false
     t.string "name", null: false
@@ -47,7 +41,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_01_000015) do
     t.index ["slug"], name: "index_companies_on_slug", unique: true
   end
 
-  create_table "public.distribution_queues", force: :cascade do |t|
+  create_table "distribution_queues", force: :cascade do |t|
     t.boolean "active", default: true
     t.bigint "company_id", null: false
     t.datetime "created_at", null: false
@@ -59,7 +53,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_01_000015) do
     t.index ["company_id"], name: "index_distribution_queues_on_company_id"
   end
 
-  create_table "public.lead_audits", force: :cascade do |t|
+  create_table "lead_audits", force: :cascade do |t|
     t.string "action"
     t.datetime "created_at", null: false
     t.text "description"
@@ -70,7 +64,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_01_000015) do
     t.index ["lead_id"], name: "index_lead_audits_on_lead_id"
   end
 
-  create_table "public.lead_source_integrations", force: :cascade do |t|
+  create_table "lead_source_integrations", force: :cascade do |t|
     t.boolean "active", default: true
     t.bigint "company_id", null: false
     t.datetime "created_at", null: false
@@ -82,7 +76,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_01_000015) do
     t.index ["company_id"], name: "index_lead_source_integrations_on_company_id"
   end
 
-  create_table "public.lead_tags", force: :cascade do |t|
+  create_table "lead_tags", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.bigint "lead_id", null: false
     t.bigint "tag_id", null: false
@@ -92,7 +86,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_01_000015) do
     t.index ["tag_id"], name: "index_lead_tags_on_tag_id"
   end
 
-  create_table "public.leads", force: :cascade do |t|
+  create_table "leads", force: :cascade do |t|
     t.string "archive_reason"
     t.datetime "archived_at"
     t.bigint "company_id", null: false
@@ -103,6 +97,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_01_000015) do
     t.datetime "last_interaction_at"
     t.jsonb "metadata", default: {}
     t.string "name"
+    t.text "notes"
     t.string "phone"
     t.bigint "property_id"
     t.datetime "received_at"
@@ -120,7 +115,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_01_000015) do
     t.index ["stage"], name: "index_leads_on_stage"
   end
 
-  create_table "public.lost_reason_configs", force: :cascade do |t|
+  create_table "lost_reason_configs", force: :cascade do |t|
     t.bigint "company_id", null: false
     t.datetime "created_at", null: false
     t.string "name"
@@ -128,7 +123,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_01_000015) do
     t.index ["company_id"], name: "index_lost_reason_configs_on_company_id"
   end
 
-  create_table "public.messages", force: :cascade do |t|
+  create_table "messages", force: :cascade do |t|
     t.text "body"
     t.datetime "created_at", null: false
     t.string "direction"
@@ -140,7 +135,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_01_000015) do
     t.index ["lead_id"], name: "index_messages_on_lead_id"
   end
 
-  create_table "public.properties", force: :cascade do |t|
+  create_table "properties", force: :cascade do |t|
     t.decimal "area", precision: 10, scale: 2
     t.string "code"
     t.bigint "company_id", null: false
@@ -155,7 +150,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_01_000015) do
     t.index ["company_id"], name: "index_properties_on_company_id"
   end
 
-  create_table "public.proposals", force: :cascade do |t|
+  create_table "proposals", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.bigint "lead_id", null: false
     t.text "notes"
@@ -166,7 +161,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_01_000015) do
     t.index ["lead_id"], name: "index_proposals_on_lead_id"
   end
 
-  create_table "public.push_subscriptions", force: :cascade do |t|
+  create_table "push_subscriptions", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.text "endpoint"
     t.jsonb "keys", default: {}
@@ -175,7 +170,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_01_000015) do
     t.index ["seller_id"], name: "index_push_subscriptions_on_seller_id"
   end
 
-  create_table "public.queue_sellers", force: :cascade do |t|
+  create_table "queue_sellers", force: :cascade do |t|
     t.boolean "active", default: true
     t.datetime "created_at", null: false
     t.bigint "distribution_queue_id", null: false
@@ -186,7 +181,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_01_000015) do
     t.index ["seller_id"], name: "index_queue_sellers_on_seller_id"
   end
 
-  create_table "public.sellers", force: :cascade do |t|
+  create_table "sellers", force: :cascade do |t|
     t.boolean "active", default: true
     t.bigint "company_id", null: false
     t.datetime "created_at", null: false
@@ -206,7 +201,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_01_000015) do
     t.index ["username"], name: "index_sellers_on_username", unique: true
   end
 
-  create_table "public.tags", force: :cascade do |t|
+  create_table "tags", force: :cascade do |t|
     t.string "color"
     t.bigint "company_id", null: false
     t.datetime "created_at", null: false
@@ -215,24 +210,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_01_000015) do
     t.index ["company_id"], name: "index_tags_on_company_id"
   end
 
-  add_foreign_key "public.activities", "public.leads"
-  add_foreign_key "public.activities", "public.sellers"
-  add_foreign_key "public.distribution_queues", "public.companies"
-  add_foreign_key "public.lead_audits", "public.leads"
-  add_foreign_key "public.lead_source_integrations", "public.companies"
-  add_foreign_key "public.lead_tags", "public.leads"
-  add_foreign_key "public.lead_tags", "public.tags"
-  add_foreign_key "public.leads", "public.companies"
-  add_foreign_key "public.leads", "public.properties"
-  add_foreign_key "public.leads", "public.sellers"
-  add_foreign_key "public.lost_reason_configs", "public.companies"
-  add_foreign_key "public.messages", "public.leads"
-  add_foreign_key "public.properties", "public.companies"
-  add_foreign_key "public.proposals", "public.leads"
-  add_foreign_key "public.push_subscriptions", "public.sellers"
-  add_foreign_key "public.queue_sellers", "public.distribution_queues"
-  add_foreign_key "public.queue_sellers", "public.sellers"
-  add_foreign_key "public.sellers", "public.companies"
-  add_foreign_key "public.tags", "public.companies"
-
+  add_foreign_key "activities", "leads"
+  add_foreign_key "activities", "sellers"
+  add_foreign_key "distribution_queues", "companies"
+  add_foreign_key "lead_audits", "leads"
+  add_foreign_key "lead_source_integrations", "companies"
+  add_foreign_key "lead_tags", "leads"
+  add_foreign_key "lead_tags", "tags"
+  add_foreign_key "leads", "companies"
+  add_foreign_key "leads", "properties"
+  add_foreign_key "leads", "sellers"
+  add_foreign_key "lost_reason_configs", "companies"
+  add_foreign_key "messages", "leads"
+  add_foreign_key "properties", "companies"
+  add_foreign_key "proposals", "leads"
+  add_foreign_key "push_subscriptions", "sellers"
+  add_foreign_key "queue_sellers", "distribution_queues"
+  add_foreign_key "queue_sellers", "sellers"
+  add_foreign_key "sellers", "companies"
+  add_foreign_key "tags", "companies"
 end

@@ -1,0 +1,81 @@
+<% next_activity = lead.activities.pendente.order(:scheduled_at).first %>
+<% overdue = next_activity && next_activity.scheduled_at < Time.current %>
+
+<div class="lead-card stage-<%= lead.stage %>"
+     style="cursor:pointer; display:flex; align-items:flex-start; gap:12px;"
+     onclick="window.location='<%= webapp_lead_path(lead) %>'">
+
+  <!-- Checkbox (stop propagation) -->
+  <div onclick="event.stopPropagation()" style="padding-top:2px;">
+    <input type="checkbox"
+           value="<%= lead.id %>"
+           data-bulk-select-target="checkbox"
+           data-action="change->bulk-select#updateToolbar"
+           style="width:15px;height:15px;cursor:pointer;accent-color:#8B1A2F;">
+  </div>
+
+  <!-- Conteúdo principal -->
+  <div style="flex:1;min-width:0;">
+    <!-- Linha 1: nome + badges -->
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+      <span style="font-weight:700;font-size:0.95rem;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px;">
+        <%= lead.name %>
+      </span>
+      <% if lead.last_interaction_at.nil? %>
+        <span class="badge-nao-interagido">Não interagido</span>
+      <% end %>
+      <% if lead.is_favorite? %>
+        <i class="fa fa-star" style="color:#D4A017;font-size:0.75rem;"></i>
+      <% end %>
+      <span style="margin-left:auto;font-size:0.75rem;padding:2px 8px;border-radius:4px;
+                   background:rgba(139,26,47,0.3);color:#D4A0AC;white-space:nowrap;">
+        <%= lead.stage.humanize %>
+      </span>
+    </div>
+
+    <!-- Linha 2: imóvel + interesse + fonte -->
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;color:var(--color-text-muted);font-size:0.8rem;">
+      <span>
+        <i class="fa fa-building" style="color:#6B2A3A;"></i>
+        <%= lead.property ? lead.property.title.truncate(40) : "Sem imóvel definido" %>
+      </span>
+      <span style="color:var(--color-border);">·</span>
+      <span><%= lead.interest_type&.capitalize || 'Indefinido' %></span>
+      <% if lead.source.present? %>
+        <span style="color:var(--color-border);">·</span>
+        <span><%= lead.source.humanize %></span>
+      <% end %>
+    </div>
+
+    <!-- Linha 3: recebido + próxima atividade -->
+    <div style="display:flex;align-items:center;gap:12px;font-size:0.78rem;">
+      <span style="color:var(--color-text-muted);">
+        <i class="fa fa-clock" style="margin-right:4px;"></i>
+        Recebido <%= lead.received_at.strftime('%d/%m/%Y') rescue 'Sem data' %>
+      </span>
+      <% if next_activity %>
+        <span style="color:<%= overdue ? '#e74c3c' : '#D4A0AC' %>;">
+          <i class="fa fa-<%= overdue ? 'exclamation-circle' : 'calendar' %>" style="margin-right:4px;"></i>
+          <%= next_activity.kind.humanize %> — <%= next_activity.scheduled_at.strftime('%d/%m/%Y %H:%M') %>
+          <%= overdue ? '(Atrasada)' : '' %>
+        </span>
+      <% else %>
+        <span style="color:var(--color-text-muted);font-style:italic;">Sem atividade agendada</span>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Lado direito: seller -->
+  <div style="text-align:right;flex-shrink:0;">
+    <div style="font-size:0.78rem;color:var(--color-text-secondary);">
+      <% if lead.seller %>
+        <i class="fa fa-user" style="color:#6B2A3A;margin-right:4px;"></i><%= lead.seller.name.split(' ').first %>
+      <% else %>
+        <span style="color:#6B2A3A;"><i class="fa fa-user-slash"></i> Não atribuído</span>
+      <% end %>
+    </div>
+    <div style="font-size:0.72rem;color:var(--color-text-muted);margin-top:2px;">
+      <%= lead.company.name %>
+    </div>
+  </div>
+</div>

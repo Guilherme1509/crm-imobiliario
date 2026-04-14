@@ -1,4 +1,6 @@
 class Webapp::BaseController < ApplicationController
+  include Pagy::Method
+
   before_action :authenticate_seller!
   before_action :set_current_company
   helper_method :current_company

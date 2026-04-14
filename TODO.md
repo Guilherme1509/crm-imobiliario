@@ -15,35 +15,35 @@
 - [x] Commit: feat/fase-1-fundacao
 
 ## FASE 2: Módulo Leads
-- [ ] LeadsController com actions: index, show, create, update, archive, close_deal, favorite
-- [ ] Lista de leads: 5 abas (A Fazer, Visitas, Futuras, Favoritos, Todos) com contadores
-- [ ] Cards de lead na listagem: nome, imóvel, stage, fonte, data recebimento, próxima atividade
-- [ ] Badge "Não interagido" vermelho nos leads sem mensagem de saída
-- [ ] Atividade atrasada exibida em vermelho (#e74c3c)
-- [ ] Busca por nome/telefone (pg_search)
-- [ ] Filtros: fonte, stage, responsável, período, etiqueta
-- [ ] Seleção múltipla com checkbox + ações em lote (redistribuir, arquivar, etiquetar)
-- [ ] Botão flutuante "+ Criar novo lead" (position: fixed, bottom-right)
-- [ ] Paginação com Pagy (25 por página)
-- [ ] Ordenação: mais recente, mais antigo, próxima atividade
-- [ ] Tela de detalhe: layout 2 colunas (chat + painel)
-- [ ] Chat: histórico de mensagens estilo balões in/out
-- [ ] Chat: mensagens do sistema (lead recebido, atividade criada) em cinza centralizado
-- [ ] Chat: textarea envio + dropdown mensagens prontas
-- [ ] Chat: botão "Sugestão de imóveis" abre modal com filtros (tipo, quartos, valor, bairro)
-- [ ] Painel direito: dados do lead, botões de ação (proposta, arquivar, fechar)
-- [ ] Painel direito: atividade atual com cor de status
-- [ ] Painel direito: botão "Criar nova atividade" com modal
-- [ ] Painel direito: etiquetas (select + criar nova)
-- [ ] Painel direito: observações com autosave (Stimulus, 3s debounce)
-- [ ] Painel direito: histórico de ações (lead_audits) colapsável
-- [ ] Modal de arquivar: seletor de motivo + confirmar
-- [ ] Modal de proposta: valor, tipo negociação, notas
-- [ ] Modal de fechar negócio: valor final + confirmar
-- [ ] Serviços: CreateLead, ArchiveLead, CloseLeadDeal
-- [ ] Stimulus controllers: autosave, activity_form, lead_chat
-- [ ] Testes: spec/models/lead_spec.rb, spec/services/, spec/requests/
-- [ ] Commit: feat/modulo-leads
+- [x] LeadsController com actions: index, show, create, update, archive, close_deal, favorite
+- [x] Lista de leads: 5 abas (A Fazer, Visitas, Futuras, Favoritos, Todos) com contadores
+- [x] Cards de lead na listagem: nome, imóvel, stage, fonte, data recebimento, próxima atividade
+- [x] Badge "Não interagido" vermelho nos leads sem mensagem de saída
+- [x] Atividade atrasada exibida em vermelho (#e74c3c)
+- [x] Busca por nome/telefone (pg_search)
+- [x] Filtros: fonte, stage, responsável, período, etiqueta
+- [x] Seleção múltipla com checkbox + ações em lote (redistribuir, arquivar, etiquetar)
+- [x] Botão flutuante "+ Criar novo lead" (position: fixed, bottom-right)
+- [x] Paginação com Pagy (25 por página)
+- [x] Ordenação: mais recente, mais antigo, próxima atividade
+- [x] Tela de detalhe: layout 2 colunas (chat + painel)
+- [x] Chat: histórico de mensagens estilo balões in/out
+- [x] Chat: mensagens do sistema (lead recebido, atividade criada) em cinza centralizado
+- [x] Chat: textarea envio + dropdown mensagens prontas
+- [x] Chat: botão "Sugestão de imóveis" abre modal com filtros (tipo, quartos, valor, bairro)
+- [x] Painel direito: dados do lead, botões de ação (proposta, arquivar, fechar)
+- [x] Painel direito: atividade atual com cor de status
+- [x] Painel direito: botão "Criar nova atividade" com modal
+- [x] Painel direito: etiquetas (select + criar nova)
+- [x] Painel direito: observações com autosave (Stimulus, 3s debounce)
+- [x] Painel direito: histórico de ações (lead_audits) colapsável
+- [x] Modal de arquivar: seletor de motivo + confirmar
+- [x] Modal de proposta: valor, tipo negociação, notas
+- [x] Modal de fechar negócio: valor final + confirmar
+- [x] Serviços: CreateLead, ArchiveLead, CloseLeadDeal
+- [x] Stimulus controllers: autosave, activity_form, lead_chat
+- [x] Testes: spec/models/lead_spec.rb, spec/services/, spec/requests/
+- [x] Commit: feat/modulo-leads
 
 ## FASE 3: Distribuição de Leads
 - [ ] Service DistributeLead com lógica completa de filas

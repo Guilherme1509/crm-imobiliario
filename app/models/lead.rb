@@ -1,4 +1,10 @@
 class Lead < ApplicationRecord
+  include PgSearch::Model
+
+  pg_search_scope :search_by_name_or_phone,
+    against: [:name, :phone, :email],
+    using: { tsearch: { prefix: true } }
+
   belongs_to :company
   belongs_to :seller, optional: true
   belongs_to :property, optional: true

@@ -1,0 +1,14 @@
+<% css_class = message.source == 'sistema' ? 'system' : message.direction %>
+<div class="msg-wrapper <%= css_class %>" id="message_<%= message.id %>">
+  <div class="msg-bubble <%= css_class %>">
+    <%= simple_format(message.body) %>
+  </div>
+  <% if message.source != 'sistema' %>
+    <div class="msg-time">
+      <%= (message.sent_at || message.created_at).strftime('%H:%M %d/%m/%y') %>
+      <% if message.seller %>
+        · <%= message.seller.name.split(' ').first %>
+      <% end %>
+    </div>
+  <% end %>
+</div>

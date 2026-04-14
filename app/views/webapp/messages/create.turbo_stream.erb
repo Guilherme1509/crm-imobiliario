@@ -1,0 +1,29 @@
+<%= turbo_stream.append "messages_#{@lead.id}" do %>
+  <%= render 'webapp/leads/message', message: @message %>
+<% end %>
+
+<%= turbo_stream.update "message-form" do %>
+  <%= form_with url: webapp_lead_messages_path(@lead), method: :post,
+      data: { turbo: true },
+      html: { id: "message-form" } do |f| %>
+    <div class="chat-input-row">
+      <%= f.text_area "message[body]", id: "msg-textarea",
+          class: "chat-textarea",
+          placeholder: "Digite sua mensagem...",
+          rows: 3,
+          required: true %>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <%= f.submit "Enviar", class: "btn-send" %>
+      </div>
+    </div>
+  <% end %>
+<% end %>
+
+<script>
+  document.addEventListener('turbo:render', () => {
+    const chat = document.querySelector('.chat-messages');
+    if (chat) chat.scrollTop = chat.scrollHeight;
+  });
+  const chat = document.querySelector('.chat-messages');
+  if (chat) chat.scrollTop = chat.scrollHeight;
+</script>

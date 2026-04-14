@@ -1,0 +1,360 @@
+<% content_for :title, "Leads — Equipe Fred" %>
+
+<style>
+  #page-wrapper { padding: 0; }
+  .leads-header {
+    background: var(--color-bg-surface);
+    border-bottom: 1px solid var(--color-border);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .leads-header .breadcrumb-text {
+    color: var(--color-text-muted);
+    font-size: 0.8rem;
+  }
+  .leads-header .page-title {
+    color: #fff;
+    font-weight: 700;
+    font-size: 1.1rem;
+    margin-right: auto;
+  }
+  .leads-search { flex: 1; max-width: 320px; position: relative; }
+  .leads-search input {
+    background: var(--color-bg-deep);
+    border: 1px solid var(--color-border);
+    color: #fff;
+    border-radius: 6px;
+    padding: 8px 14px 8px 36px;
+    font-size: 0.875rem;
+    width: 100%;
+  }
+  .leads-search input:focus { border-color: var(--color-primary); outline: none; }
+  .leads-search .search-icon {
+    position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+    color: var(--color-text-muted); pointer-events: none;
+  }
+  .tabs-bar {
+    background: var(--color-bg-surface);
+    border-bottom: 1px solid var(--color-border);
+    padding: 0 24px;
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+  }
+  .tab-item {
+    padding: 12px 16px;
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 0.15s;
+  }
+  .tab-item:hover { color: var(--color-text-secondary); }
+  .tab-item.active {
+    color: #fff;
+    border-bottom-color: var(--color-primary);
+    font-weight: 600;
+  }
+  .tab-badge {
+    background: var(--color-primary);
+    color: #fff;
+    border-radius: 10px;
+    padding: 1px 7px;
+    font-size: 0.7rem;
+    font-weight: 700;
+  }
+  .tab-badge.danger { background: #C0392B; }
+  .leads-toolbar {
+    padding: 10px 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--color-bg-deep);
+    border-bottom: 1px solid var(--color-border);
+  }
+  .bulk-toolbar {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    background: rgba(139,26,47,0.15);
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 0.85rem;
+    color: var(--color-text-secondary);
+  }
+  .leads-list { padding: 16px 24px; }
+  .btn-float-new {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background: #8B1A2F;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 20px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+    transition: background 0.15s;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn-float-new:hover { background: #6B0D20; color: #fff; }
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--color-text-muted);
+  }
+  .empty-state i { font-size: 3rem; margin-bottom: 16px; color: var(--color-border); }
+  .sort-select {
+    background: var(--color-bg-surface);
+    border: 1px solid var(--color-border);
+    color: var(--color-text-secondary);
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 0.8rem;
+    margin-left: auto;
+  }
+  .filter-offcanvas .offcanvas {
+    background: var(--color-bg-surface) !important;
+    border-left: 1px solid var(--color-border) !important;
+    max-width: 320px;
+  }
+</style>
+
+<!-- HEADER -->
+<div class="leads-header">
+  <div>
+    <div class="breadcrumb-text">Equipe Fred › Leads</div>
+    <div class="page-title">Leads</div>
+  </div>
+
+  <%= form_with url: webapp_leads_path, method: :get, local: true, class: "leads-search" do |f| %>
+    <i class="fa fa-search search-icon"></i>
+    <%= f.text_field :search, value: params[:search], placeholder: "Buscar por nome ou telefone...", class: "form-control" %>
+    <%= hidden_field_tag :tab, @tab %>
+    <%= hidden_field_tag :sort, params[:sort] %>
+  <% end %>
+
+  <button class="btn btn-secondary btn-sm" type="button" data-bs-toggle="offcanvas" data-bs-target="#filterPanel">
+    <i class="fa fa-filter"></i> Filtros
+    <% if [:source, :stage, :seller_id, :tag_id, :period].any? { |k| params[k].present? } %>
+      <span class="badge bg-danger ms-1">●</span>
+    <% end %>
+  </button>
+</div>
+
+<!-- ABAS -->
+<div class="tabs-bar">
+  <%= link_to webapp_leads_path(tab: 'a_fazer',   sort: params[:sort], search: params[:search]),
+      class: "tab-item #{@tab == 'a_fazer' ? 'active' : ''}" do %>
+    <i class="fa fa-list-check"></i> A Fazer
+    <span class="tab-badge danger"><%= @count_a_fazer %></span>
+  <% end %>
+  <%= link_to webapp_leads_path(tab: 'visitas',   sort: params[:sort], search: params[:search]),
+      class: "tab-item #{@tab == 'visitas' ? 'active' : ''}" do %>
+    <i class="fa fa-calendar-check"></i> Visitas
+    <span class="tab-badge"><%= @count_visitas %></span>
+  <% end %>
+  <%= link_to webapp_leads_path(tab: 'futuras',   sort: params[:sort], search: params[:search]),
+      class: "tab-item #{@tab == 'futuras' ? 'active' : ''}" do %>
+    <i class="fa fa-clock"></i> Futuras
+    <span class="tab-badge"><%= @count_futuras %></span>
+  <% end %>
+  <%= link_to webapp_leads_path(tab: 'favoritos', sort: params[:sort], search: params[:search]),
+      class: "tab-item #{@tab == 'favoritos' ? 'active' : ''}" do %>
+    <i class="fa fa-star"></i> Favoritos
+    <span class="tab-badge"><%= @count_favoritos %></span>
+  <% end %>
+  <%= link_to webapp_leads_path(tab: 'todos',     sort: params[:sort], search: params[:search]),
+      class: "tab-item #{@tab == 'todos' ? 'active' : ''}" do %>
+    <i class="fa fa-archive"></i> Todos
+    <span class="tab-badge"><%= @count_todos %></span>
+  <% end %>
+</div>
+
+<!-- TOOLBAR -->
+<div class="leads-toolbar" data-controller="bulk-select">
+  <input type="checkbox"
+         data-bulk-select-target="selectAll"
+         data-action="change->bulk-select#toggleAll"
+         style="width:16px;height:16px;cursor:pointer;accent-color:#8B1A2F;">
+  <span style="color:var(--color-text-muted);font-size:0.85rem;">Selecionar todos</span>
+
+  <div class="bulk-toolbar" data-bulk-select-target="toolbar">
+    <span data-bulk-select-target="count" style="font-weight:600;">0 selecionado(s)</span>
+    <span style="color:var(--color-border);margin:0 4px;">|</span>
+    <%= form_with url: bulk_action_webapp_leads_path, method: :post, local: true, id: "bulk-form" do |f| %>
+      <%= f.hidden_field :action_type, value: "", id: "bulk-action-type" %>
+      <%= f.hidden_field :archive_reason, value: "Arquivamento em lote" %>
+      <button type="button" class="btn btn-sm btn-secondary"
+              onclick="document.getElementById('bulk-action-type').value='archive'; document.getElementById('bulk-form').submit()">
+        <i class="fa fa-archive"></i> Arquivar
+      </button>
+      <div class="dropdown d-inline-block">
+        <button class="btn btn-sm btn-secondary dropdown-toggle" data-bs-toggle="dropdown">
+          <i class="fa fa-tag"></i> Etiquetar
+        </button>
+        <ul class="dropdown-menu dropdown-menu-dark">
+          <% @tags.each do |tag| %>
+            <li>
+              <a class="dropdown-item" href="#" onclick="
+                document.getElementById('bulk-action-type').value='tag';
+                document.querySelector('#bulk-form input[name=tag_id]')?.remove();
+                var inp = document.createElement('input');
+                inp.type='hidden'; inp.name='tag_id'; inp.value='<%= tag.id %>';
+                document.getElementById('bulk-form').appendChild(inp);
+                document.getElementById('bulk-form').submit(); return false;">
+                <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:<%= tag.color %>;margin-right:6px;"></span>
+                <%= tag.name %>
+              </a>
+            </li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+  </div>
+
+  <select class="sort-select" onchange="window.location=this.value">
+    <option value="<%= webapp_leads_path(tab: @tab, search: params[:search], sort: 'recentes') %>"  <%= 'selected' if params[:sort].blank? || params[:sort] == 'recentes' %>>Mais recentes</option>
+    <option value="<%= webapp_leads_path(tab: @tab, search: params[:search], sort: 'antigos') %>"   <%= 'selected' if params[:sort] == 'antigos' %>>Mais antigos</option>
+    <option value="<%= webapp_leads_path(tab: @tab, search: params[:search], sort: 'proxima_atividade') %>" <%= 'selected' if params[:sort] == 'proxima_atividade' %>>Próxima atividade</option>
+  </select>
+</div>
+
+<!-- LISTA DE LEADS -->
+<div class="leads-list">
+  <% if @leads.any? %>
+    <% @leads.each do |lead| %>
+      <%= render 'lead_card', lead: lead %>
+    <% end %>
+    <!-- Paginação -->
+    <div class="mt-3 d-flex justify-content-center">
+      <%== bootstrap_series_nav(@pagy) if @pagy.pages > 1 %>
+    </div>
+  <% else %>
+    <div class="empty-state">
+      <i class="fa fa-inbox"></i>
+      <p>Nenhum lead encontrado nesta aba.</p>
+      <% if params[:search].present? || [:source, :stage, :seller_id, :tag_id, :period].any? { |k| params[k].present? } %>
+        <%= link_to "Limpar filtros", webapp_leads_path(tab: @tab), class: "btn btn-secondary btn-sm mt-2" %>
+      <% end %>
+    </div>
+  <% end %>
+</div>
+
+<!-- BOTÃO FLUTUANTE -->
+<button class="btn-float-new" data-bs-toggle="modal" data-bs-target="#modalNewLead">
+  <i class="fa fa-plus"></i> Criar novo lead
+</button>
+
+<!-- FILTER OFFCANVAS -->
+<div class="offcanvas offcanvas-end filter-offcanvas" tabindex="-1" id="filterPanel" style="background:var(--color-bg-surface);border-left:1px solid var(--color-border);">
+  <div class="offcanvas-header" style="border-bottom:1px solid var(--color-border);">
+    <h6 class="offcanvas-title" style="color:#fff;font-weight:600;">Filtros</h6>
+    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+  </div>
+  <div class="offcanvas-body">
+    <%= form_with url: webapp_leads_path, method: :get, local: true do |f| %>
+      <%= hidden_field_tag :tab, @tab %>
+
+      <div class="mb-3">
+        <label class="form-label" style="color:var(--color-text-secondary);font-size:0.8rem;">Fonte</label>
+        <%= f.select :source, [['Todas', '']] + Lead::SOURCES.map { |s| [s.humanize, s] },
+            { selected: params[:source] }, class: "form-select form-select-sm" %>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" style="color:var(--color-text-secondary);font-size:0.8rem;">Stage</label>
+        <%= f.select :stage, [['Todos', '']] + Lead::STAGES.map { |s| [s.humanize, s] },
+            { selected: params[:stage] }, class: "form-select form-select-sm" %>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" style="color:var(--color-text-secondary);font-size:0.8rem;">Responsável</label>
+        <%= f.select :seller_id, [['Todos', '']] + @sellers.map { |s| [s.name, s.id] },
+            { selected: params[:seller_id] }, class: "form-select form-select-sm" %>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" style="color:var(--color-text-secondary);font-size:0.8rem;">Etiqueta</label>
+        <%= f.select :tag_id, [['Todas', '']] + @tags.map { |t| [t.name, t.id] },
+            { selected: params[:tag_id] }, class: "form-select form-select-sm" %>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" style="color:var(--color-text-secondary);font-size:0.8rem;">Período</label>
+        <%= f.select :period, [['Qualquer', ''], ['Hoje', 'today'], ['Semana', 'week'], ['Mês', 'month'], ['Personalizado', 'custom']],
+            { selected: params[:period] }, class: "form-select form-select-sm" %>
+      </div>
+      <% if params[:period] == 'custom' %>
+        <div class="mb-2">
+          <%= f.text_field :date_from, value: params[:date_from], placeholder: "De (AAAA-MM-DD)", class: "form-control form-control-sm mb-2" %>
+          <%= f.text_field :date_to,   value: params[:date_to],   placeholder: "Até (AAAA-MM-DD)", class: "form-control form-control-sm" %>
+        </div>
+      <% end %>
+
+      <div class="d-flex gap-2 mt-4">
+        <%= f.submit "Aplicar filtros", class: "btn btn-primary btn-sm flex-grow-1" %>
+        <%= link_to "Limpar", webapp_leads_path(tab: @tab), class: "btn btn-secondary btn-sm" %>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<!-- MODAL NOVO LEAD -->
+<div class="modal fade" id="modalNewLead" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Novo Lead</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <%= form_with url: webapp_leads_path, method: :post, local: true do |f| %>
+        <div class="modal-body">
+          <div class="mb-3">
+            <%= f.label :name, "Nome *", class: "form-label" %>
+            <%= f.text_field "lead[name]", placeholder: "Nome completo", class: "form-control", required: true %>
+          </div>
+          <div class="mb-3">
+            <%= f.label :phone, "Telefone *", class: "form-label" %>
+            <%= f.text_field "lead[phone]", placeholder: "(61) 99999-9999", class: "form-control", required: true %>
+          </div>
+          <div class="mb-3">
+            <%= f.label :email, "Email", class: "form-label" %>
+            <%= f.email_field "lead[email]", placeholder: "email@exemplo.com", class: "form-control" %>
+          </div>
+          <div class="row g-3">
+            <div class="col-6">
+              <%= f.label :source, "Fonte", class: "form-label" %>
+              <%= f.select "lead[source]", Lead::SOURCES.map { |s| [s.humanize, s] },
+                  { include_blank: "Selecione..." }, class: "form-select" %>
+            </div>
+            <div class="col-6">
+              <%= f.label :interest_type, "Interesse", class: "form-label" %>
+              <%= f.select "lead[interest_type]", [['Venda', 'venda'], ['Aluguel', 'aluguel'], ['Indefinido', 'indefinido']],
+                  { selected: 'indefinido' }, class: "form-select" %>
+            </div>
+          </div>
+          <div class="mt-3">
+            <%= f.label :seller_id, "Responsável", class: "form-label" %>
+            <%= f.select "lead[seller_id]", @sellers.map { |s| [s.name, s.id] },
+                { include_blank: "Distribuição automática" }, class: "form-select" %>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <%= f.submit "Criar lead", class: "btn btn-primary" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

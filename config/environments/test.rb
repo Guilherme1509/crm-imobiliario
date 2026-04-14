@@ -42,4 +42,7 @@ Rails.application.configure do
 
   # Raise error when a before_action's only/except options reference missing actions.
   config.action_controller.raise_on_missing_callback_actions = true
+
+  # Don't check if assets are precompiled in test environment (importmap JS served differently)
+  config.assets.check_precompiled_asset = false
 end

@@ -13,7 +13,8 @@ Rails.application.routes.draw do
   # Namespace webapp
   namespace :webapp do
     # Leads
-    resources :leads, only: %i[index show create update] do
+    resources :leads, only: %i[index show new create update] do
+      collection { post :bulk_action }
       member do
         patch :archive
         patch :close_deal
