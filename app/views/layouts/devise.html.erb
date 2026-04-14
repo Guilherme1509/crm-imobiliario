@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Equipe Fred — Acesso</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <%= csrf_meta_tags %>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #2D0A14;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .login-card {
+      background: #3D1020;
+      border: 1px solid #5A1F2F;
+      border-radius: 12px;
+      padding: 40px;
+      width: 100%;
+      max-width: 400px;
+    }
+    .login-logo {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .logo-equipe {
+      font-weight: 300;
+      color: #D4A0AC;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 4px;
+      display: block;
+    }
+    .logo-fred {
+      font-weight: 800;
+      color: #FFFFFF;
+      font-size: 2.5rem;
+      display: block;
+      line-height: 1;
+    }
+    .login-subtitle {
+      color: #6B2A3A;
+      font-size: 0.85rem;
+      margin-top: 6px;
+    }
+    .form-group {
+      margin-bottom: 16px;
+    }
+    label {
+      display: block;
+      color: #D4A0AC;
+      font-size: 0.825rem;
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+    input[type="text"],
+    input[type="password"] {
+      width: 100%;
+      background: #2D0A14;
+      border: 1px solid #5A1F2F;
+      color: #FFFFFF;
+      border-radius: 6px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-family: 'Inter', sans-serif;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input[type="text"]::placeholder,
+    input[type="password"]::placeholder {
+      color: #6B2A3A;
+    }
+    input[type="text"]:focus,
+    input[type="password"]:focus {
+      border-color: #A8243F;
+      box-shadow: 0 0 0 3px rgba(139,26,47,0.35);
+    }
+    .btn-login {
+      width: 100%;
+      background: #8B1A2F;
+      color: #FFFFFF;
+      border: none;
+      border-radius: 6px;
+      padding: 12px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      transition: background 0.15s;
+      margin-top: 8px;
+    }
+    .btn-login:hover {
+      background: #6B0D20;
+    }
+    .alert-danger,
+    .alert-notice {
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      margin-bottom: 16px;
+    }
+    .alert-danger {
+      background: rgba(192,57,43,0.2);
+      border: 1px solid #C0392B;
+      color: #e87c6f;
+    }
+    .alert-notice {
+      background: rgba(46,125,79,0.2);
+      border: 1px solid #2E7D4F;
+      color: #3DAA6A;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-card">
+    <div class="login-logo">
+      <span class="logo-equipe">EQUIPE</span>
+      <span class="logo-fred">FRED</span>
+      <span class="login-subtitle">Gestão de Leads</span>
+    </div>
+
+    <% if flash[:alert] %>
+      <div class="alert-danger"><%= flash[:alert] %></div>
+    <% end %>
+    <% if flash[:notice] %>
+      <div class="alert-notice"><%= flash[:notice] %></div>
+    <% end %>
+
+    <%= yield %>
+  </div>
+</body>
+</html>
