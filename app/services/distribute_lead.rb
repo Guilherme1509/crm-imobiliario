@@ -44,6 +44,18 @@ class DistributeLead
       action: "distribuido",
       description: "Lead distribuído para #{seller.name} via fila '#{queue.name}'"
     )
+
+    # Transmite via ActionCable para todos os sellers da company
+    DistributionChannel.broadcast_to_company(
+      @company.id,
+      {
+        type:      "new_lead",
+        lead_id:   @lead.id,
+        seller_id: seller.id,
+        lead_name: @lead.name,
+        origin:    @lead.source
+      }
+    )
   end
 
   def send_to_bucket(reason)

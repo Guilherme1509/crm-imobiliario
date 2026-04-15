@@ -30,7 +30,11 @@ Rails.application.routes.draw do
     get  'charts/:type',     to: 'charts#show',             as: :charts
 
     # Gestão
-    get  'company_overviews', to: 'company_overviews#index', as: :company_overviews
+    resources :company_overviews, only: [:index] do
+      collection do
+        post "congratulate/:seller_id", to: "company_overviews#congratulate", as: :congratulate
+      end
+    end
 
     # Funil Kanban
     get  'leads_funnel',     to: 'leads_funnel#index',      as: :leads_funnel
@@ -69,6 +73,10 @@ Rails.application.routes.draw do
     resources :tags,                    only: %i[index new create edit update destroy]
     resources :push_subscriptions,      only: [:create]
 
+    resource :whatsapp_config, only: %i[show edit update] do
+      get :test_connection, on: :member
+    end
+
     get  'settings',              to: 'settings#index',             as: :settings
     get  'alerts',                to: 'alerts#index',               as: :alerts
     get  'usage_control',         to: 'usage_control#index',        as: :usage_control
@@ -88,5 +96,7 @@ Rails.application.routes.draw do
   namespace :webhooks do
     post 'facebook', to: 'facebook#receive'
     get  'facebook', to: 'facebook#verify'
+    get  'whatsapp', to: 'whatsapp#verify'
+    post 'whatsapp', to: 'whatsapp#receive'
   end
 end

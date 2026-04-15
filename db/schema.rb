@@ -10,9 +10,10 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_01_01_000016) do
-  enable_extension "plpgsql"
+ActiveRecord::Schema[8.1].define(version: 2026_01_01_000018) do
+  # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
+  enable_extension "plpgsql"
   enable_extension "uuid-ossp"
 
   create_table "activities", force: :cascade do |t|
@@ -135,6 +136,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_01_000016) do
     t.index ["lead_id"], name: "index_messages_on_lead_id"
   end
 
+  create_table "notifications", force: :cascade do |t|
+    t.text "body"
+    t.bigint "company_id", null: false
+    t.datetime "created_at", null: false
+    t.bigint "notifiable_id"
+    t.string "notifiable_type"
+    t.datetime "read_at"
+    t.bigint "seller_id", null: false
+    t.string "title"
+    t.datetime "updated_at", null: false
+    t.index ["company_id"], name: "index_notifications_on_company_id"
+    t.index ["notifiable_type", "notifiable_id"], name: "index_notifications_on_notifiable_type_and_notifiable_id"
+    t.index ["read_at"], name: "index_notifications_on_read_at"
+    t.index ["seller_id"], name: "index_notifications_on_seller_id"
+  end
+
   create_table "properties", force: :cascade do |t|
     t.decimal "area", precision: 10, scale: 2
     t.string "code"
@@ -210,6 +227,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_01_000016) do
     t.index ["company_id"], name: "index_tags_on_company_id"
   end
 
+  create_table "whatsapp_configs", force: :cascade do |t|
+    t.bigint "company_id", null: false
+    t.string "phone_number_id"
+    t.text "access_token"
+    t.string "webhook_verify_token"
+    t.string "business_account_id"
+    t.boolean "is_active", default: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["phone_number_id"], name: "index_whatsapp_configs_on_phone_number_id"
+    t.index ["company_id"], name: "index_whatsapp_configs_on_company_id", unique: true
+  end
+
   add_foreign_key "activities", "leads"
   add_foreign_key "activities", "sellers"
   add_foreign_key "distribution_queues", "companies"
@@ -222,6 +252,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_01_000016) do
   add_foreign_key "leads", "sellers"
   add_foreign_key "lost_reason_configs", "companies"
   add_foreign_key "messages", "leads"
+  add_foreign_key "notifications", "companies"
+  add_foreign_key "notifications", "sellers"
   add_foreign_key "properties", "companies"
   add_foreign_key "proposals", "leads"
   add_foreign_key "push_subscriptions", "sellers"
@@ -229,4 +261,5 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_01_000016) do
   add_foreign_key "queue_sellers", "sellers"
   add_foreign_key "sellers", "companies"
   add_foreign_key "tags", "companies"
+  add_foreign_key "whatsapp_configs", "companies"
 end

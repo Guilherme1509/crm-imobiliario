@@ -8,6 +8,7 @@ class Seller < ApplicationRecord
   has_many :queue_sellers, dependent: :destroy
   has_many :distribution_queues, through: :queue_sellers
   has_many :push_subscriptions, dependent: :destroy
+  has_many :notifications, dependent: :destroy
 
   validates :name, :username, :email, presence: true
   validates :username, uniqueness: { case_sensitive: false }

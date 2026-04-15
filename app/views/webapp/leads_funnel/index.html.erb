@@ -1,0 +1,133 @@
+<% content_for :extra_css do %>
+<style>
+.kanban-board { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 16px; min-height: calc(100vh - 160px); }
+.kanban-column { flex: 0 0 280px; display: flex; flex-direction: column; }
+.kanban-header { padding: 10px 12px; border-radius: 8px 8px 0 0; }
+.kanban-body { background: #3D1020; border: 1px solid #5A1F2F; border-top: none; border-radius: 0 0 8px 8px; flex: 1; padding: 8px; min-height: 100px; }
+.kanban-card { background: #2D0A14; border: 1px solid #5A1F2F; border-radius: 6px; padding: 10px; margin-bottom: 8px; cursor: grab; transition: transform 0.15s; }
+.kanban-card:hover { border-color: #8B1A2F; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.4); }
+.kanban-card.sortable-ghost { opacity: 0.3; background: #4A1525; }
+.kanban-card.sortable-drag { opacity: 0.95; transform: rotate(2deg); }
+.stage-badge { font-size: 11px; padding: 2px 8px; border-radius: 10px; }
+.seller-avatar { width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; background: rgba(139,26,47,0.4); color: #C4566A; }
+</style>
+<% end %>
+
+<div class="container-fluid px-0">
+  <!-- Header + Filtros -->
+  <div class="d-flex align-items-center justify-content-between mb-3 px-3 pt-2">
+    <div>
+      <h4 style="color:#fff; margin:0;">Funil de Vendas</h4>
+      <p style="color:#8A5060; font-size:13px; margin:2px 0 0;">Arraste os cards entre colunas para mudar o estágio</p>
+    </div>
+    <div class="d-flex gap-2 align-items-center">
+      <!-- Filtro período -->
+      <div class="btn-group btn-group-sm">
+        <% [['todos','Todos'],['hoje','Hoje'],['semana','Semana'],['mes','Mês']].each do |val, label| %>
+          <%= link_to label, webapp_leads_funnel_path(period: val, seller_id: params[:seller_id], source: params[:source]),
+              class: "btn",
+              style: @period == val ? 'background:#8B1A2F; color:#fff; border:1px solid #8B1A2F;' : 'background:#4A1525; color:#D4A0AC; border:1px solid #5A1F2F;' %>
+        <% end %>
+      </div>
+      <!-- Filtro seller (só gestor/admin) -->
+      <% if current_seller.role.in?(%w[admin manager]) %>
+        <%= form_with url: webapp_leads_funnel_path, method: :get, local: true do |f| %>
+          <%= f.hidden_field :period, value: @period %>
+          <%= f.select :seller_id,
+              options_from_collection_for_select(@sellers, :id, :name, params[:seller_id]),
+              { include_blank: "Todos os corretores" },
+              { class: "form-select form-select-sm",
+                style: "background:#2D0A14; border:1px solid #5A1F2F; color:#D4A0AC; width:180px;",
+                onchange: "this.form.submit()" } %>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Board Kanban -->
+  <div class="kanban-board px-3" id="kanban-board"
+       data-controller="funnel"
+       data-funnel-move-url-value="<%= webapp_lead_path(':id') %>">
+    <% @stages_data.each do |stage_data| %>
+      <% config = stage_data[:config] %>
+      <div class="kanban-column">
+        <!-- Header da coluna -->
+        <div class="kanban-header" style="background:<%= config[:color] %>; border:1px solid <%= config[:color] %>;">
+          <div class="d-flex justify-content-between align-items-center">
+            <span style="color:#fff; font-weight:700; font-size:13px;"><%= config[:label] %></span>
+            <span class="stage-badge" style="background:rgba(0,0,0,0.3); color:#fff;">
+              <%= stage_data[:count] %>
+            </span>
+          </div>
+          <% if stage_data[:total_value] > 0 %>
+            <div style="color:rgba(255,255,255,0.7); font-size:11px; margin-top:2px;">
+              R$ <%= number_to_currency(stage_data[:total_value], unit: '', separator: ',', delimiter: '.') %>
+            </div>
+          <% end %>
+        </div>
+
+        <!-- Body (cards) -->
+        <div class="kanban-body" data-stage="<%= config[:key] %>">
+          <% if stage_data[:leads].empty? %>
+            <div style="text-align:center; padding:20px 0; color:#5A1F2F;">
+              <i class="fas fa-inbox" style="font-size:24px; display:block; margin-bottom:8px;"></i>
+              <span style="font-size:12px;">Sem leads</span>
+            </div>
+          <% end %>
+
+          <% stage_data[:leads].each do |lead| %>
+            <div class="kanban-card" data-lead-id="<%= lead.id %>">
+              <!-- Nome e favorito -->
+              <div class="d-flex justify-content-between align-items-start mb-1">
+                <a href="<%= webapp_lead_path(lead) %>"
+                   style="color:#fff; font-weight:600; font-size:13px; text-decoration:none; line-height:1.3;"
+                   onclick="event.stopPropagation()">
+                  <%= lead.name %>
+                </a>
+                <% if lead.is_favorite %>
+                  <i class="fas fa-star" style="color:#D4A017; font-size:11px; margin-left:4px; flex-shrink:0;"></i>
+                <% end %>
+              </div>
+
+              <!-- Telefone mascarado -->
+              <div style="color:#8A5060; font-size:12px; margin-bottom:6px;">
+                <i class="fas fa-phone" style="font-size:10px; margin-right:4px;"></i>
+                <%= lead.phone.to_s.gsub(/(\d{2})(\d{5})(\d{4})/, '(\1) \2-\3').presence || lead.phone %>
+              </div>
+
+              <!-- Imóvel -->
+              <% if lead.property %>
+                <div style="color:#D4A0AC; font-size:11px; margin-bottom:6px;">
+                  <i class="fas fa-building" style="font-size:10px; margin-right:4px; color:#6B2A3A;"></i>
+                  <%= lead.property.title.truncate(30) %>
+                </div>
+              <% end %>
+
+              <!-- Footer: origem + seller + tempo -->
+              <div class="d-flex justify-content-between align-items-center mt-2">
+                <div>
+                  <% source_abbr = { 'facebook_leads' => 'FB', 'instagram_leads' => 'IG', 'whatsapp' => 'WA', 'manual' => 'MN', 'importado' => 'IMP' } %>
+                  <span style="font-size:10px; padding:1px 6px; border-radius:8px; background:rgba(139,26,47,0.3); color:#C4566A;">
+                    <%= source_abbr[lead.source] || lead.source.to_s.upcase.first(3) %>
+                  </span>
+                  <% if lead.last_interaction_at.nil? %>
+                    <span style="font-size:10px; padding:1px 6px; border-radius:8px; border:1px solid #C0392B; color:#C0392B; margin-left:4px;">
+                      Sem contato
+                    </span>
+                  <% end %>
+                </div>
+                <% if lead.seller %>
+                  <span class="seller-avatar" title="<%= lead.seller.name %>">
+                    <%= lead.seller.name.split.map(&:first).first(2).join.upcase %>
+                  </span>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>

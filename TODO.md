@@ -64,38 +64,37 @@
 - [x] Commit: feat/distribuicao
 
 ## FASE 4: Visualizações
-- [ ] Funil Kanban: colunas por stage com scroll horizontal
-- [ ] Kanban: header da coluna (nome, valor total R$, contagem)
-- [ ] Kanban: cards arrastáveis com Sortable.js
-- [ ] Kanban: ao soltar em nova coluna → PATCH move_stage via Turbo
-- [ ] Kanban: lazy load por coluna (Turbo Frames)
-- [ ] Kanban: busca e filtros na navbar
-- [ ] Dashboard: grid 2 colunas de widgets
-- [ ] Dashboard: 6 tipos de widget com Chart.js
-- [ ] Dashboard: seletor de período por widget (Select2)
-- [ ] Dashboard: botão "..." para editar/remover widget
-- [ ] Dashboard: modal "Nova análise" para criar widget
-- [ ] Dashboard: botão "Salvar Dashboard" (persiste em jsonb)
-- [ ] Dashboard: aba "Dashboard Meta" (placeholder)
-- [ ] ChartsController: endpoints JSON para cada tipo de gráfico
-- [ ] Gestão: ranking usuários sem resposta + botão alertar
-- [ ] Gestão: ranking usuários com resposta mais rápida + parabenizar
-- [ ] Gestão: tabela imóveis com mais leads
-- [ ] Cache Redis para dados de gestão (5 min)
-- [ ] Commit: feat/visualizacoes
+- [x] Funil Kanban: colunas por stage com scroll horizontal
+- [x] Kanban: header da coluna (nome, valor total R$, contagem)
+- [x] Kanban: cards arrastáveis com Sortable.js
+- [x] Kanban: ao soltar em nova coluna → PATCH move_stage via fetch
+- [x] Kanban: filtros (período, seller, origem)
+- [x] Dashboard: grid responsivo com widgets KPI
+- [x] Dashboard: 4 tipos de gráfico com Chart.js (linha, donut, barras, ranking)
+- [x] Dashboard: seletor de período (hoje/semana/mês/90d)
+- [x] ChartsController: endpoints JSON (leads_timeline, leads_by_stage, leads_by_origin, seller_ranking)
+- [x] Dashboard: cache por 15 minutos
+- [x] Gestão: ranking de corretores com medalhas e taxa de conversão
+- [x] Gestão: alertas automáticos (sem contato, bolsão, atividades atrasadas)
+- [x] Gestão: mapa de calor de horários de leads
+- [x] Gestão: parabenizar corretor com Notification model
+- [x] Model Notification com migration
+- [x] Cache Redis para dados de gestão (10 min)
+- [x] Commit: feat/visualizacoes
 
 ## FASE 5: Integrações
 - [ ] Webhook Facebook Lead Ads (GET verify + POST receive)
 - [ ] Model LeadSourceIntegration
 - [ ] View integrações: cards com logo Facebook, status, botão deletar
 - [ ] Email único de captação por company
-- [ ] Service Worker (public/serviceworker.js)
-- [ ] PushSubscriptionsController (salvar subscription)
-- [ ] Service SendPushNotification
-- [ ] ActionCable: LeadChannel (mensagens em tempo real)
-- [ ] ActionCable: NotificationsChannel (badges em tempo real)
-- [ ] Stimulus controller: cable_controller.js
-- [ ] Job: OverdueActivityJob (Sidekiq-Cron, 30min)
+- [x] Service Worker (public/service_worker.js)
+- [x] PushSubscriptionsController (salvar subscription)
+- [x] Service SendPushNotification
+- [x] ActionCable: LeadChannel (mensagens em tempo real)
+- [x] ActionCable: NotificationsChannel (badges em tempo real)
+- [x] Stimulus controller: cable_controller.js (notifications_controller.js + lead_realtime_controller.js)
+- [x] Job: OverdueActivityJob (Sidekiq-Cron, 30min)
+- [x] WhatsApp Business API webhook (GET verify + POST receive + ProcessWhatsappWebhookJob)
 - [ ] Commit: feat/integracoes
 
 ## FASE 6: Relatórios e Configurações

@@ -6,6 +6,7 @@ class Company < ApplicationRecord
   has_many :tags, dependent: :destroy
   has_many :lost_reason_configs, dependent: :destroy
   has_many :lead_source_integrations, dependent: :destroy
+  has_one  :whatsapp_config,          dependent: :destroy
 
   validates :name, presence: true
 
