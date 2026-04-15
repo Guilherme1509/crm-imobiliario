@@ -86,6 +86,7 @@ class Webapp::DistributionLinesController < Webapp::BaseController
         )
       end
       format.json { render json: { active: @queue.active } }
+      format.html { redirect_to webapp_distribution_lines_path }
     end
   end
 

@@ -1,13 +1,13 @@
 class Webapp::LeadsController < Webapp::BaseController
-  before_action :set_lead, only: %i[show update archive close_deal favorite move_stage]
+  before_action :set_lead, only: %i[show update archive close_deal propose favorite move_stage]
 
   # GET /webapp/leads
   def index
     @tab    = params[:tab] || 'todos'
     base    = current_company.leads.ativo
 
-    # Search
-    base = base.search_by_name_or_phone(params[:search]) if params[:search].present?
+    # Search — reorder(nil) removes pg_search rank ordering that conflicts with DISTINCT
+    base = base.search_by_name_or_phone(params[:search]).reorder(nil) if params[:search].present?
 
     # Tab
     @leads_scope = apply_tab(base)
@@ -105,6 +105,22 @@ class Webapp::LeadsController < Webapp::BaseController
     else
       redirect_back fallback_location: webapp_lead_path(@lead), alert: result.errors.join(', ')
     end
+  end
+
+  # PATCH /webapp/leads/:id/propose
+  def propose
+    @lead.update(stage: 'proposta')
+    @lead.proposals.create(
+      value:            params[:value].to_f,
+      type_negotiation: params[:type_negotiation],
+      seller_id:        current_seller&.id
+    )
+    @lead.lead_audits.create(
+      action:      'proposta_cadastrada',
+      description: "Proposta cadastrada — valor: #{ActionController::Base.helpers.number_to_currency(params[:value].to_f, unit: 'R$ ', separator: ',', delimiter: '.')}",
+      seller_id:   current_seller&.id
+    )
+    redirect_to webapp_lead_path(@lead), notice: "Proposta cadastrada com sucesso!"
   end
 
   # PATCH /webapp/leads/:id/favorite

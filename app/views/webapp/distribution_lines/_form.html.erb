@@ -1,5 +1,6 @@
 <% selected_ids = local_assigns[:selected_ids] || [] %>
-<%= form_with model: [:webapp, queue], local: false, data: { turbo: false } do |f| %>
+<% form_url = queue.persisted? ? webapp_distribution_line_path(queue) : webapp_distribution_lines_path %>
+<%= form_with model: queue, url: form_url, local: false, data: { turbo: false } do |f| %>
   <% if queue.errors.any? %>
     <div class="alert" style="background:rgba(192,57,43,0.2); border:1px solid #C0392B; color:#fff; border-radius:6px;">
       <% queue.errors.full_messages.each do |msg| %>

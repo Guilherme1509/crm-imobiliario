@@ -175,7 +175,7 @@
             <% end %>
           </tbody>
         </table>
-        <%= bootstrap_series_nav(@pagy) %>
+        <%== @pagy.send(:bootstrap_series_nav) if @pagy&.pages.to_i > 1 %>
       </div>
     </div>
   <% end %>
@@ -235,3 +235,17 @@
     </div>
   <% end %>
 </div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    var searchInput = document.getElementById('queue-search');
+    if (!searchInput) return;
+    searchInput.addEventListener('input', function() {
+      var query = this.value.toLowerCase().trim();
+      document.querySelectorAll('.queue-card').forEach(function(card) {
+        var text = card.textContent.toLowerCase();
+        card.style.display = query === '' || text.includes(query) ? '' : 'none';
+      });
+    });
+  });
+</script>

@@ -432,7 +432,7 @@
         <h5 class="modal-title"><i class="fa fa-file-invoice-dollar"></i> Cadastrar Proposta</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
-      <%= form_with url: close_deal_webapp_lead_path(@lead), method: :patch, local: true do |f| %>
+      <%= form_with url: propose_webapp_lead_path(@lead), method: :patch, local: true do |f| %>
         <div class="modal-body">
           <div class="mb-3">
             <label class="form-label">Valor (R$)</label>
@@ -558,6 +558,56 @@
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL EDITAR LEAD -->
+<div class="modal fade" id="modalEditLead" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="fa fa-pen"></i> Editar Lead</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <%= form_with url: webapp_lead_path(@lead), method: :patch, local: true do |f| %>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">Responsável</label>
+            <%= f.select "lead[seller_id]", @sellers.map { |s| [s.name, s.id] },
+                { include_blank: "Sem responsável", selected: @lead.seller_id },
+                class: "form-select" %>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Imóvel de interesse</label>
+            <%= f.select "lead[property_id]", @properties.map { |p| [p.title, p.id] },
+                { include_blank: "Não informado", selected: @lead.property_id },
+                class: "form-select" %>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Tipo de interesse</label>
+            <%= f.select "lead[interest_type]", [['Venda', 'venda'], ['Aluguel', 'aluguel'], ['Indefinido', 'indefinido']],
+                { selected: @lead.interest_type },
+                class: "form-select" %>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Etapa</label>
+            <%= f.select "lead[stage]", Lead::STAGES.map { |s| [s.humanize, s] },
+                { selected: @lead.stage },
+                class: "form-select" %>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Observações</label>
+            <%= f.text_area "lead[notes]", value: @lead.notes,
+                class: "form-control", rows: 3,
+                placeholder: "Anotações sobre o lead..." %>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <%= f.submit "Salvar alterações", class: "btn btn-primary" %>
+        </div>
+      <% end %>
     </div>
   </div>
 </div>

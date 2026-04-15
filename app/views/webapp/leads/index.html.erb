@@ -185,8 +185,11 @@
   <% end %>
 </div>
 
+<!-- TOOLBAR + LISTA: wrapper para o Stimulus bulk-select abranger ambos -->
+<div data-controller="bulk-select">
+
 <!-- TOOLBAR -->
-<div class="leads-toolbar" data-controller="bulk-select">
+<div class="leads-toolbar">
   <input type="checkbox"
          data-bulk-select-target="selectAll"
          data-action="change->bulk-select#toggleAll"
@@ -200,7 +203,7 @@
       <%= f.hidden_field :action_type, value: "", id: "bulk-action-type" %>
       <%= f.hidden_field :archive_reason, value: "Arquivamento em lote" %>
       <button type="button" class="btn btn-sm btn-secondary"
-              onclick="document.getElementById('bulk-action-type').value='archive'; document.getElementById('bulk-form').submit()">
+              onclick="bulkSubmit('archive')">
         <i class="fa fa-archive"></i> Arquivar
       </button>
       <div class="dropdown d-inline-block">
@@ -210,13 +213,7 @@
         <ul class="dropdown-menu dropdown-menu-dark">
           <% @tags.each do |tag| %>
             <li>
-              <a class="dropdown-item" href="#" onclick="
-                document.getElementById('bulk-action-type').value='tag';
-                document.querySelector('#bulk-form input[name=tag_id]')?.remove();
-                var inp = document.createElement('input');
-                inp.type='hidden'; inp.name='tag_id'; inp.value='<%= tag.id %>';
-                document.getElementById('bulk-form').appendChild(inp);
-                document.getElementById('bulk-form').submit(); return false;">
+              <a class="dropdown-item" href="#" onclick="bulkSubmitTag('<%= tag.id %>'); return false;">
                 <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:<%= tag.color %>;margin-right:6px;"></span>
                 <%= tag.name %>
               </a>
@@ -242,7 +239,7 @@
     <% end %>
     <!-- Paginação -->
     <div class="mt-3 d-flex justify-content-center">
-      <%== bootstrap_series_nav(@pagy) if @pagy.pages > 1 %>
+      <%== @pagy.send(:bootstrap_series_nav) if @pagy.pages > 1 %>
     </div>
   <% else %>
     <div class="empty-state">
@@ -254,6 +251,8 @@
     </div>
   <% end %>
 </div>
+
+</div><!-- /bulk-select wrapper -->
 
 <!-- BOTÃO FLUTUANTE -->
 <button class="btn-float-new" data-bs-toggle="modal" data-bs-target="#modalNewLead">
@@ -358,3 +357,32 @@
     </div>
   </div>
 </div>
+
+<script>
+  function collectLeadIds(form) {
+    form.querySelectorAll('input[name="lead_ids[]"]').forEach(el => el.remove());
+    document.querySelectorAll('[data-bulk-select-target="checkbox"]:checked').forEach(cb => {
+      var inp = document.createElement('input');
+      inp.type = 'hidden'; inp.name = 'lead_ids[]'; inp.value = cb.value;
+      form.appendChild(inp);
+    });
+  }
+
+  function bulkSubmit(actionType) {
+    var form = document.getElementById('bulk-form');
+    document.getElementById('bulk-action-type').value = actionType;
+    collectLeadIds(form);
+    form.submit();
+  }
+
+  function bulkSubmitTag(tagId) {
+    var form = document.getElementById('bulk-form');
+    document.getElementById('bulk-action-type').value = 'tag';
+    form.querySelector('input[name="tag_id"]')?.remove();
+    var inp = document.createElement('input');
+    inp.type = 'hidden'; inp.name = 'tag_id'; inp.value = tagId;
+    form.appendChild(inp);
+    collectLeadIds(form);
+    form.submit();
+  }
+</script>

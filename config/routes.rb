@@ -18,6 +18,7 @@ Rails.application.routes.draw do
       member do
         patch :archive
         patch :close_deal
+        patch :propose
         patch :favorite
         patch :move_stage
       end
